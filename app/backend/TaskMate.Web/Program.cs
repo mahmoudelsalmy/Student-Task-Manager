@@ -151,7 +151,6 @@ var legacyIndexPath = app.Environment.IsDevelopment() && Directory.Exists(source
     ? Path.Combine(sourceFrontendPath, "index.html")
     : Path.Combine(app.Environment.WebRootPath, "index.html");
 app.MapGet("/legacy", () => Results.File(legacyIndexPath, "text/html"));
-app.MapGet("/legacy/", () => Results.File(legacyIndexPath, "text/html"));
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok", service = "TaskMate API" }))
     .AllowAnonymous();

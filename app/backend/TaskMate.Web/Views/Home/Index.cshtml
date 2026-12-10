@@ -1,22 +1,26 @@
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = "Dashboard";
 }
-
-<section class="mvc-hero">
-    <p class="mvc-eyebrow">STUDENT WORKSPACE</p>
-    <h1>Your semester, organised.</h1>
-    <p class="mvc-intro">
-        Manage academic tasks, keep your courses together and stay ahead of exam dates.
-        TaskMate now serves MVC pages and the existing JSON API from one ASP.NET Core project.
-    </p>
-    <div class="mvc-home-actions">
-        <a class="mvc-primary-link" asp-controller="Tasks" asp-action="Index">Manage tasks</a>
-        <a class="mvc-secondary-button" href="/legacy">Open full TaskMate app</a>
+<section class="mvc-page" data-page="dashboard">
+    <div class="mvc-hero">
+        <p class="mvc-eyebrow">STUDENT WORKSPACE</p><h1>Your semester, organised.</h1>
+        <p class="mvc-intro">A quick overview of your tasks, deadlines and academic plan.</p>
+        <div class="mvc-login-note" data-login-note hidden>Sign in using <a href="/legacy">the full TaskMate app</a> to load your personal dashboard.</div>
     </div>
+    <section class="mvc-stats-grid" aria-label="Task overview">
+        <article class="mvc-stat-card"><span>Total tasks</span><strong data-total>—</strong></article>
+        <article class="mvc-stat-card"><span>Completed</span><strong data-completed>—</strong></article>
+        <article class="mvc-stat-card"><span>Due this week</span><strong data-upcoming>—</strong></article>
+        <article class="mvc-stat-card"><span>Overdue</span><strong data-overdue>—</strong></article>
+    </section>
+    <section class="mvc-feature-grid" aria-label="TaskMate sections">
+        <a class="mvc-feature-card" asp-controller="Tasks" asp-action="Index"><span>01 / WORKSPACE</span><h2>Tasks</h2><p>Create and track assignments, projects and personal tasks.</p></a>
+        <a class="mvc-feature-card" asp-controller="Courses" asp-action="Index"><span>02 / ACADEMICS</span><h2>Courses</h2><p>Keep course names, codes and instructors organised.</p></a>
+        <a class="mvc-feature-card" asp-controller="Exams" asp-action="Index"><span>03 / DEADLINES</span><h2>Exams</h2><p>Schedule exams with date, duration and location.</p></a>
+        <a class="mvc-feature-card" asp-controller="Planning" asp-action="Calendar"><span>04 / SCHEDULE</span><h2>Calendar</h2><p>See upcoming task deadlines and exams together.</p></a>
+        <a class="mvc-feature-card" asp-controller="Planning" asp-action="Planner"><span>05 / PLANNING</span><h2>Study planner</h2><p>Schedule study blocks and link them to courses and tasks.</p></a>
+        <a class="mvc-feature-card" asp-controller="StudyPage" asp-action="Index"><span>06 / FOCUS</span><h2>Focus timer</h2><p>Track completed focus sessions and study time.</p></a>
+    </section>
+    <p class="mvc-migration-note">The full original interface is still available during the migration.</p>
 </section>
-<section class="mvc-feature-grid" aria-label="TaskMate sections">
-    <a class="mvc-feature-card" asp-controller="Tasks" asp-action="Index"><span>01 / WORKSPACE</span><h2>Tasks</h2><p>Create and track assignments, projects and personal tasks.</p></a>
-    <a class="mvc-feature-card" asp-controller="Courses" asp-action="Index"><span>02 / ACADEMICS</span><h2>Courses</h2><p>Keep course names, codes and instructors organised.</p></a>
-    <a class="mvc-feature-card" asp-controller="Exams" asp-action="Index"><span>03 / DEADLINES</span><h2>Exams</h2><p>Schedule exams with date, duration and location.</p></a>
-</section>
-<p class="mvc-migration-note">The previous full-featured interface remains available during the gradual MVC migration.</p>
+@section Scripts { <script src="/mvc-dashboard.js" defer></script> }

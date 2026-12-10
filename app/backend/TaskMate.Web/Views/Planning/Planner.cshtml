@@ -1,0 +1,19 @@
+@{
+    ViewData["Title"] = "Study planner";
+}
+<section class="mvc-page" data-page="planner">
+    <div class="mvc-page-heading"><div><p class="mvc-eyebrow">PLAN YOUR WEEK</p><h1>Study planner</h1><p>Schedule focused study blocks and connect them to your tasks and courses.</p></div><a class="mvc-text-link" asp-controller="Home" asp-action="Index">Dashboard</a></div>
+    <div class="mvc-login-note" data-login-note hidden>Sign in first using <a href="/legacy">the full TaskMate app</a>, then return here.</div>
+    <form class="mvc-form-card" data-create-form><h2>Schedule a study block</h2>
+        <div class="mvc-form-grid">
+            <label>Title<input name="title" maxlength="120" required placeholder="Revise control systems"></label>
+            <label>Start date and time<input name="startsAt" type="datetime-local" required></label>
+            <label>Duration (minutes)<input name="durationMinutes" type="number" min="15" max="480" step="15" value="60" required></label>
+            <label>Course (optional)<select name="courseId"><option value="">No course</option></select></label>
+            <label>Related task (optional)<select name="taskId"><option value="">No task</option></select></label>
+        </div>
+        <p class="mvc-feedback" data-feedback role="status"></p><button class="mvc-primary-link" type="submit">Add study block</button>
+    </form>
+    <section class="mvc-list-card"><div class="mvc-list-heading"><h2>Next 7 days</h2><button class="mvc-secondary-button" type="button" data-refresh>Refresh</button></div><div class="mvc-items" data-items><p class="mvc-muted">Loading study plan…</p></div></section>
+</section>
+@section Scripts { <script src="/mvc-extra-pages.js" defer></script> }
