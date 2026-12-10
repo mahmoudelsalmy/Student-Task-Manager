@@ -147,9 +147,11 @@ app.MapControllerRoute(
 
 // Keep the existing JavaScript application available while its screens are
 // migrated to Razor views. Its CSS, scripts and fonts remain served from wwwroot.
-var legacyIndexPath = app.Environment.IsDevelopment() && Directory.Exists(sourceFrontendPath)
-    ? Path.Combine(sourceFrontendPath, "index.html")
-    : Path.Combine(app.Environment.WebRootPath, "index.html");
+var publishedLegacyIndexPath = Path.Combine(app.Environment.WebRootPath, "index.html");
+var sourceLegacyIndexPath = Path.Combine(sourceFrontendPath, "index.html");
+var legacyIndexPath = File.Exists(publishedLegacyIndexPath)
+    ? publishedLegacyIndexPath
+    : sourceLegacyIndexPath;
 app.MapGet("/legacy", () => Results.File(legacyIndexPath, "text/html"));
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok", service = "TaskMate API" }))
