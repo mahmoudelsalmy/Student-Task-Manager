@@ -22,11 +22,17 @@
             <a asp-controller="Courses" asp-action="Index">Courses</a>
             <a asp-controller="Exams" asp-action="Index">Exams</a>
             <a href="/legacy">Full application</a>
+            <span data-auth-links>
+                <a asp-controller="Account" asp-action="Login">Sign in</a>
+                <a asp-controller="Account" asp-action="Register">Register</a>
+            </span>
+            <button class="mvc-nav-logout" type="button" data-auth-logout hidden>Sign out</button>
         </nav>
     </header>
     <main class="mvc-main">
         @RenderBody()
     </main>
+    <script src="/mvc-auth.js" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -1,0 +1,19 @@
+@{
+    ViewData["Title"] = "Sign in";
+    ViewData["AuthMode"] = "login";
+}
+<section class="mvc-auth-page">
+    <div class="mvc-auth-card">
+        <p class="mvc-eyebrow">WELCOME BACK</p>
+        <h1>Good to see you.</h1>
+        <p class="mvc-intro">Sign in and pick up right where you left off.</p>
+        <form class="mvc-auth-form" data-auth-form="login">
+            <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
+            <label>Password<input name="password" type="password" autocomplete="current-password" maxlength="128" required /></label>
+            <p class="mvc-auth-error" data-auth-error role="alert" hidden></p>
+            <button class="mvc-primary-link" type="submit">Sign in</button>
+        </form>
+        <p class="mvc-auth-switch">New to TaskMate? <a asp-controller="Account" asp-action="Register">Create an account</a></p>
+    </div>
+</section>
+@section Scripts { <script src="/mvc-auth.js" defer></script> }

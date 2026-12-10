@@ -1,0 +1,20 @@
+@{
+    ViewData["Title"] = "Create account";
+    ViewData["AuthMode"] = "register";
+}
+<section class="mvc-auth-page">
+    <div class="mvc-auth-card">
+        <p class="mvc-eyebrow">A FRESH START</p>
+        <h1>Let’s get you organized.</h1>
+        <p class="mvc-intro">Create your free account and make space for what matters.</p>
+        <form class="mvc-auth-form" data-auth-form="register">
+            <label>Full name<input name="name" type="text" autocomplete="name" minlength="2" maxlength="80" required /></label>
+            <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
+            <label>Password<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required /><small>Use at least 12 characters.</small></label>
+            <p class="mvc-auth-error" data-auth-error role="alert" hidden></p>
+            <button class="mvc-primary-link" type="submit">Create my account</button>
+        </form>
+        <p class="mvc-auth-switch">Already have an account? <a asp-controller="Account" asp-action="Login">Sign in</a></p>
+    </div>
+</section>
+@section Scripts { <script src="/mvc-auth.js" defer></script> }
