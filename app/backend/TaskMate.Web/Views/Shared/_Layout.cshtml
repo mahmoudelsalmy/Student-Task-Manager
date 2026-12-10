@@ -1,24 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f6f7f9" />
     <title>@ViewData["Title"] - TaskMate</title>
+    <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/tokens.css" />
     <link rel="stylesheet" href="/styles.css" />
     <link rel="stylesheet" href="/mvc.css" />
+    <script src="/theme-init.js"></script>
 </head>
 <body>
     <header class="mvc-header">
-        <a class="mvc-brand" asp-controller="Home" asp-action="Index">TaskMate</a>
+        <a class="mvc-brand" asp-controller="Home" asp-action="Index">TaskMate<span>.</span></a>
         <nav aria-label="Main navigation">
-            <a asp-controller="Home" asp-action="Index">Home</a>
-            <a href="/legacy">Current application</a>
+            <a asp-controller="Tasks" asp-action="Index">Tasks</a>
+            <a asp-controller="Courses" asp-action="Index">Courses</a>
+            <a asp-controller="Exams" asp-action="Index">Exams</a>
+            <a href="/legacy">Full application</a>
         </nav>
     </header>
     <main class="mvc-main">
         @RenderBody()
     </main>
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

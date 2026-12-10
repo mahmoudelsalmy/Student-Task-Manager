@@ -1,0 +1,30 @@
+@{
+    ViewData["Title"] = "Tasks";
+}
+<section class="mvc-page" data-page="tasks">
+    <div class="mvc-page-heading">
+        <div><p class="mvc-eyebrow">WORKSPACE</p><h1>My tasks</h1><p>Keep track of assignments, projects and personal work.</p></div>
+        <a class="mvc-text-link" asp-controller="Home" asp-action="Index">Back home</a>
+    </div>
+    <div class="mvc-login-note" data-login-note hidden>
+        You need to sign in first. <a href="/legacy">Open TaskMate sign in</a>, then return to this page.
+    </div>
+    <form class="mvc-form-card" data-create-form>
+        <h2>Add a task</h2>
+        <div class="mvc-form-grid">
+            <label>Title<input name="title" maxlength="120" required placeholder="e.g. Finish control systems report"></label>
+            <label>Due date<input name="dueDate" type="date"></label>
+            <label>Priority<select name="priority"><option>Medium</option><option>High</option><option>Low</option></select></label>
+            <label>Category<select name="category"><option>Assignment</option><option>Exam</option><option>Project</option><option>Personal</option></select></label>
+            <label>Status<select name="status"><option>ToDo</option><option>InProgress</option><option>Completed</option></select></label>
+            <label>Description<textarea name="description" maxlength="5000" rows="2" placeholder="Optional details"></textarea></label>
+        </div>
+        <p class="mvc-feedback" data-feedback role="status"></p>
+        <button class="mvc-primary-link" type="submit">Add task</button>
+    </form>
+    <section class="mvc-list-card">
+        <div class="mvc-list-heading"><h2>Your tasks</h2><button class="mvc-secondary-button" type="button" data-refresh>Refresh</button></div>
+        <div data-items class="mvc-items"><p class="mvc-muted">Loading tasks…</p></div>
+    </section>
+</section>
+@section Scripts { <script src="/mvc-pages.js" defer></script> }

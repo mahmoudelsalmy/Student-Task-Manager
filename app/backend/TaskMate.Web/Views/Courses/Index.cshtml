@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "Courses";
+}
+<section class="mvc-page" data-page="courses">
+    <div class="mvc-page-heading">
+        <div><p class="mvc-eyebrow">ACADEMICS</p><h1>Courses</h1><p>Organise subjects and connect them to your academic work.</p></div>
+        <a class="mvc-text-link" asp-controller="Home" asp-action="Index">Back home</a>
+    </div>
+    <div class="mvc-login-note" data-login-note hidden>You need to sign in first. <a href="/legacy">Open TaskMate sign in</a>, then return to this page.</div>
+    <form class="mvc-form-card" data-create-form>
+        <h2>Add a course</h2>
+        <div class="mvc-form-grid">
+            <label>Course name<input name="name" maxlength="100" required placeholder="Digital Control Systems"></label>
+            <label>Course code<input name="code" maxlength="20" placeholder="CSE401"></label>
+            <label>Instructor<input name="instructor" maxlength="100" placeholder="Instructor name"></label>
+            <label>Semester<input name="semester" maxlength="40" placeholder="Fall 2026"></label>
+            <label>Colour<input name="color" type="color" value="#64748b"></label>
+        </div>
+        <p class="mvc-feedback" data-feedback role="status"></p>
+        <button class="mvc-primary-link" type="submit">Add course</button>
+    </form>
+    <section class="mvc-list-card">
+        <div class="mvc-list-heading"><h2>Your courses</h2><button class="mvc-secondary-button" type="button" data-refresh>Refresh</button></div>
+        <div data-items class="mvc-items"><p class="mvc-muted">Loading courses…</p></div>
+    </section>
+</section>
+@section Scripts { <script src="/mvc-pages.js" defer></script> }

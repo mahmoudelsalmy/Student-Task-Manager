@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "Exams";
+}
+<section class="mvc-page" data-page="exams">
+    <div class="mvc-page-heading">
+        <div><p class="mvc-eyebrow">ACADEMICS</p><h1>Exams</h1><p>Record exam dates, duration and location in one place.</p></div>
+        <a class="mvc-text-link" asp-controller="Home" asp-action="Index">Back home</a>
+    </div>
+    <div class="mvc-login-note" data-login-note hidden>You need to sign in first. <a href="/legacy">Open TaskMate sign in</a>, then return to this page.</div>
+    <form class="mvc-form-card" data-create-form>
+        <h2>Schedule an exam</h2>
+        <div class="mvc-form-grid">
+            <label>Exam title<input name="title" maxlength="120" required placeholder="Midterm — Control Systems"></label>
+            <label>Date and time<input name="scheduledAtUtc" type="datetime-local" required></label>
+            <label>Duration (minutes)<input name="durationMinutes" type="number" min="15" max="600" value="120" required></label>
+            <label>Location<input name="location" maxlength="120" placeholder="Room / building"></label>
+            <label>Description<textarea name="description" maxlength="2000" rows="2"></textarea></label>
+        </div>
+        <p class="mvc-feedback" data-feedback role="status"></p>
+        <button class="mvc-primary-link" type="submit">Schedule exam</button>
+    </form>
+    <section class="mvc-list-card">
+        <div class="mvc-list-heading"><h2>Upcoming exams</h2><button class="mvc-secondary-button" type="button" data-refresh>Refresh</button></div>
+        <div data-items class="mvc-items"><p class="mvc-muted">Loading exams…</p></div>
+    </section>
+</section>
+@section Scripts { <script src="/mvc-pages.js" defer></script> }
