@@ -1,0 +1,37 @@
+using System.Net;
+using Xunit;
+
+namespace TaskMate.Api.Tests;
+
+public sealed class MvcRoutingTests : IClassFixture<TaskMateApiFactory>
+{
+    private readonly HttpClient _client;
+
+    public MvcRoutingTests(TaskMateApiFactory factory)
+    {
+        _client = factory.CreateClient();
+    }
+
+    [Fact]
+    public async Task RootRoute_RendersMvcHomePage()
+    {
+        var response = await _client.GetAsync("/");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("text/html", response.Content.Headers.ContentType?.MediaType);
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("Your semester, organised.", html);
+        Assert.Contains("/legacy", html);
+    }
+
+    [Fact]
+    public async Task LegacyFrontend_RemainsAvailableDuringMigration()
+    {
+        var response = await _client.GetAsync("/legacy");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("text/html", response.Content.Headers.ContentType?.MediaType);
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("auth-view", html);
+    }
+}

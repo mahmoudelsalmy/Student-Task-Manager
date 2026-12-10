@@ -2,7 +2,7 @@ name: TaskMate CI
 
 on:
   push:
-    branches: [main, "docs/taskmate-v2-development-plan"]
+    branches: [main, "docs/taskmate-v2-development-plan", "feature/taskmate-web-mvc"]
     paths:
       - "app/**"
       - ".github/workflows/taskmate-ci.yml"

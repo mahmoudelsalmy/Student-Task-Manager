@@ -1,12 +1,12 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-COPY backend/TaskMate.Api/TaskMate.Api.csproj backend/TaskMate.Api/
+COPY backend/TaskMate.Web/TaskMate.Web.csproj backend/TaskMate.Web/
 COPY Frontend/ Frontend/
-RUN dotnet restore backend/TaskMate.Api/TaskMate.Api.csproj
+RUN dotnet restore backend/TaskMate.Web/TaskMate.Web.csproj
 
 COPY . .
-RUN dotnet publish backend/TaskMate.Api/TaskMate.Api.csproj \
+RUN dotnet publish backend/TaskMate.Web/TaskMate.Web.csproj \
     --configuration Release \
     --output /out \
     --no-restore
@@ -19,4 +19,4 @@ USER $APP_UID
 
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
-ENTRYPOINT ["dotnet", "TaskMate.Api.dll"]
+ENTRYPOINT ["dotnet", "TaskMate.Web.dll"]
