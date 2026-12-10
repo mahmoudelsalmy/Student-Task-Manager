@@ -24,6 +24,21 @@ public sealed class MvcRoutingTests : IClassFixture<TaskMateApiFactory>
         Assert.Contains("/legacy", html);
     }
 
+    [Theory]
+    [InlineData("/Tasks")]
+    [InlineData("/Courses")]
+    [InlineData("/Exams")]
+    [InlineData("/Planning/Calendar")]
+    [InlineData("/Planning/Planner")]
+    [InlineData("/StudyPage")]
+    public async Task MigratedMvcPages_RenderSuccessfully(string path)
+    {
+        var response = await _client.GetAsync(path);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("text/html", response.Content.Headers.ContentType?.MediaType);
+    }
+
     [Fact]
     public async Task LegacyFrontend_RemainsAvailableDuringMigration()
     {
