@@ -1,6 +1,6 @@
 # TaskMate
 
-TaskMate is a student productivity web application for managing academic tasks, courses, deadlines, and study time. The current application is an ASP.NET Core API with a same-origin HTML/CSS/JavaScript interface.
+TaskMate is a student productivity web application for managing academic tasks, courses, deadlines, and study time. The application is being migrated to an ASP.NET Core MVC + Web API host. Razor pages are being introduced gradually while the existing same-origin HTML/CSS/JavaScript interface remains available at `/legacy`.
 
 > **Status:** Active development on `docs/taskmate-v2-development-plan`. Pull request [#3](https://github.com/mahmoudelsalmy/Student-Task-Manager/pull/3) is open for review and must not be merged without approval.
 
@@ -20,7 +20,7 @@ TaskMate is a student productivity web application for managing academic tasks, 
 
 ## Technology
 
-- .NET 10 / ASP.NET Core Web API
+- .NET 10 / ASP.NET Core MVC + Web API
 - Entity Framework Core 10 with SQLite
 - JWT bearer authentication
 - HTML, CSS and vanilla JavaScript; no frontend package build step
@@ -34,10 +34,10 @@ From `app/`:
 
 ```powershell
 dotnet restore TaskMate.slnx
-dotnet run --project backend/TaskMate.Api/TaskMate.Api.csproj
+dotnet run --project backend/TaskMate.Web/TaskMate.Web.csproj
 ```
 
-Or use `scripts/run.ps1` on Windows or `scripts/run.sh` on macOS/Linux. The default launch profile listens at `http://localhost:5117`. The app applies EF migrations on startup and creates its SQLite database under `backend/TaskMate.Api/App_Data/`.
+Or use `scripts/run.ps1` on Windows or `scripts/run.sh` on macOS/Linux. The default launch profile listens at `http://localhost:5117`. The app applies EF migrations on startup and creates its SQLite database under `backend/TaskMate.Web/App_Data/`.
 
 Production requires a unique JWT signing key of at least 32 bytes and an explicit `AllowedHosts` value. Configure secrets through environment variables; never commit production secrets. See [app/README.md](app/README.md) for configuration, routes, migrations, backups and Docker deployment.
 
@@ -53,8 +53,8 @@ GitHub Actions restores, builds and runs the xUnit suite for changes under `app/
 
 ## Repository map
 
-- `app/backend/TaskMate.Api/` — API, domain, contracts, services, repositories and migrations.
-- `app/Frontend/` — application HTML, CSS and JavaScript.
+- `app/backend/TaskMate.Web/` — MVC views/controllers, API controllers, domain, contracts, services, repositories and migrations.
+- `app/Frontend/` — existing HTML, CSS and JavaScript assets retained while screens migrate to Razor.
 - `app/tests/TaskMate.Api.Tests/` — unit and API integration tests.
 - `app/database/schema.sql` — SQL for a fresh database at the current migration version.
 - `docs/` — project scope, specification, audit and phased roadmap.

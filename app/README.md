@@ -2,7 +2,7 @@
 
 TaskMate is a full-stack task manager for students. Register an account, organize assignments, exams, projects, and personal tasks, and keep an eye on what is due soon or overdue.
 
-It uses an ASP.NET Core 10 Web API, EF Core 10, SQLite, JWT bearer authentication, and a responsive HTML/CSS/JavaScript frontend served by the API. No separate frontend server, Node.js, or npm install is needed.
+It uses an ASP.NET Core 10 MVC + Web API, EF Core 10, SQLite, JWT bearer authentication, and a responsive HTML/CSS/JavaScript frontend served by the API. No separate frontend server, Node.js, or npm install is needed.
 
 ## Features
 
@@ -34,11 +34,11 @@ The frontend uses browser APIs and has no JavaScript package dependencies.
 From the repository root:
 
 ```powershell
-dotnet restore backend/TaskMate.Api/TaskMate.Api.csproj
-dotnet run --project backend/TaskMate.Api/TaskMate.Api.csproj
+dotnet restore backend/TaskMate.Web/TaskMate.Web.csproj
+dotnet run --project backend/TaskMate.Web/TaskMate.Web.csproj
 ```
 
-Or run `scripts/run.ps1` on Windows or `sh scripts/run.sh` on macOS/Linux. The launch profile listens at **http://localhost:5117**. Open the address, create an account, and add your first task. The database is created at `backend/TaskMate.Api/App_Data/taskmate.db` on first startup.
+Or run `scripts/run.ps1` on Windows or `sh scripts/run.sh` on macOS/Linux. The launch profile listens at **http://localhost:5117**. Open the address, create an account, and add your first task. The database is created at `backend/TaskMate.Web/App_Data/taskmate.db` on first startup.
 
 The development JWT signing key in `appsettings.json` is for local use only. Production startup refuses to use it. Set a unique key of at least 32 bytes before starting in Production:
 
@@ -46,7 +46,7 @@ The development JWT signing key in `appsettings.json` is for local use only. Pro
 $env:Authentication__Jwt__SigningKey = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
 $env:ASPNETCORE_ENVIRONMENT = "Production"
 $env:ASPNETCORE_URLS = "http://localhost:8080"
-dotnet run --no-launch-profile --project backend/TaskMate.Api/TaskMate.Api.csproj
+dotnet run --no-launch-profile --project backend/TaskMate.Web/TaskMate.Web.csproj
 ```
 
 For bash:
@@ -55,7 +55,7 @@ For bash:
 export Authentication__Jwt__SigningKey="$(openssl rand -base64 48)"
 export ASPNETCORE_ENVIRONMENT=Production
 export ASPNETCORE_URLS=http://localhost:8080
-dotnet run --no-launch-profile --project backend/TaskMate.Api/TaskMate.Api.csproj
+dotnet run --no-launch-profile --project backend/TaskMate.Web/TaskMate.Web.csproj
 ```
 
 Set `ConnectionStrings__DefaultConnection` to change the SQLite location. Relative paths resolve from the API content directory. Keep the database on durable storage and back it up before upgrades. SQLite here is intended for local use or a single app instance. Use a server database and its EF provider for horizontally scaled deployments.
@@ -72,17 +72,17 @@ The xUnit suite covers password hashing and verification, malformed password has
 
 ## Database migrations
 
-The app runs EF Core `Database.Migrate()` on startup. Versioned migrations are in `backend/TaskMate.Api/Data/Migrations/`; `database/schema.sql` describes a fresh database at the latest migration. Back up the database file before upgrading an existing deployment. The automatic startup migrator does not create a backup for you. To manage migrations manually, install EF CLI and run from the repository root:
+The app runs EF Core `Database.Migrate()` on startup. Versioned migrations are in `backend/TaskMate.Web/Data/Migrations/`; `database/schema.sql` describes a fresh database at the latest migration. Back up the database file before upgrading an existing deployment. The automatic startup migrator does not create a backup for you. To manage migrations manually, install EF CLI and run from the repository root:
 
 ```powershell
 dotnet tool install --global dotnet-ef --version 10.0.13
-dotnet ef database update --project backend/TaskMate.Api/TaskMate.Api.csproj
+dotnet ef database update --project backend/TaskMate.Web/TaskMate.Web.csproj
 ```
 
 `database/schema.sql` initializes a fresh SQLite database at the latest migration, for example:
 
 ```powershell
-sqlite3 backend/TaskMate.Api/App_Data/taskmate.db ".read database/schema.sql"
+sqlite3 backend/TaskMate.Web/App_Data/taskmate.db ".read database/schema.sql"
 ```
 
 SQLite does not support EF Core's idempotent migration scripts. Use the app's migrator or `dotnet ef database update` for an existing database.
@@ -195,7 +195,7 @@ The app listens on port 8080 inside the container. Compose publishes host port 8
 
 ```text
 TaskMate/
-├── backend/TaskMate.Api/
+├── backend/TaskMate.Web/
 │   ├── Contracts/            # Request, response, and query DTOs
 │   ├── Controllers/          # Authentication, dashboard, and task endpoints
 │   ├── Data/                 # EF context, design-time factory, migrations
