@@ -86,9 +86,14 @@ public sealed class AccountController(IAuthService authService) : Controller
     public IActionResult AccessToken()
     {
         var accessToken = User.FindFirstValue(MvcAuthDefaults.AccessTokenClaim);
-        return string.IsNullOrWhiteSpace(accessToken)
-            ? Unauthorized()
-            : Ok(new { accessToken });
+        if (string.IsNullOrWhiteSpace(accessToken))
+        {
+            return Unauthorized();
+        }
+
+        Response.Headers.CacheControl = "no-store";
+        Response.Headers.Pragma = "no-cache";
+        return Ok(new { accessToken });
     }
 
     [Authorize(AuthenticationSchemes = MvcAuthDefaults.CookieScheme)]
@@ -128,6 +133,8 @@ public sealed class AccountController(IAuthService authService) : Controller
                 AllowRefresh = false
             });
 
+        Response.Headers.CacheControl = "no-store";
+        Response.Headers.Pragma = "no-cache";
         return Ok(new
         {
             response.AccessToken,

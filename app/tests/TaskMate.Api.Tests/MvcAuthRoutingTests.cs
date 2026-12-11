@@ -95,6 +95,7 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
         using var loginJson = JsonDocument.Parse(await login.Content.ReadAsStringAsync());
         var jwtAccessToken = loginJson.RootElement.GetProperty("accessToken").GetString();
         Assert.False(string.IsNullOrWhiteSpace(jwtAccessToken));
+        Assert.Contains("no-store", login.Headers.CacheControl?.ToString());
         Assert.Equal("/Tasks", loginJson.RootElement.GetProperty("returnUrl").GetString());
 
         var protectedPage = await _client.GetAsync("/Tasks");
@@ -107,6 +108,7 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
         Assert.Equal(HttpStatusCode.OK, restoredTokenResponse.StatusCode);
         using var restoredTokenJson = JsonDocument.Parse(await restoredTokenResponse.Content.ReadAsStringAsync());
         Assert.Equal(jwtAccessToken, restoredTokenJson.RootElement.GetProperty("accessToken").GetString());
+        Assert.Contains("no-store", restoredTokenResponse.Headers.CacheControl?.ToString());
         // Authentication changes the anti-forgery identity, so use a fresh token
         // rendered for the signed-in principal when signing out.
         var logoutAntiforgeryToken = ExtractAntiforgeryToken(protectedHtml);
