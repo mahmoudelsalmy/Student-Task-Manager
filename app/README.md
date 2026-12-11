@@ -177,6 +177,21 @@ The Razor pages use a separate ASP.NET Core authentication cookie. The cookie is
 
 MVC task, course, exam, calendar, planner, and focus pages require the cookie on the server. API controllers continue to require `Authorization: Bearer <token>`; the MVC cookie is not accepted as an API credential. The browser keeps the JWT in `sessionStorage` for same-origin API calls in the current tab, while the protected cookie authorizes MVC page requests.
 
+
+## MVC feature pages
+
+The MVC interface is the primary migration target and uses the existing same-origin API:
+
+- `/` — dashboard task totals and navigation.
+- `/Tasks` — task create/edit/delete, status changes, search, status/category/priority/date filters and pagination. Tasks may be linked to a course.
+- `/Courses` and `/Exams` — create, edit and delete user-owned courses and scheduled exams.
+- `/Planning/Calendar` — monthly task-deadline and exam calendar with links back to edit records.
+- `/Planning/Board` — Kanban columns for To do, In progress and Completed, with persisted status updates.
+- `/Planning/Planner` — seven-day view of task deadlines and persisted study blocks, including create/edit/delete and optional course/task links.
+- `/StudyPage` — recoverable Pomodoro focus timer, completed-session history, weekly/monthly totals and editable weekly study goals.
+
+The original interface remains available at `/legacy` during migration and comparison. Do not remove it until browser-level regression checks confirm the MVC workflows cover the required behavior.
+
 ## Configuration
 
 | Setting | Default | Notes |
