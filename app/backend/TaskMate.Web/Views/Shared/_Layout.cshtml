@@ -1,3 +1,6 @@
+@{
+    var authReturnUrl = ViewData["ReturnUrl"] as string;
+}
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -23,8 +26,8 @@
             <a asp-controller="Exams" asp-action="Index">Exams</a>
             <a href="/legacy">Full application</a>
             <span data-auth-links>
-                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]">Sign in</a>
-                <a asp-controller="Account" asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]">Register</a>
+                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@authReturnUrl">Sign in</a>
+                <a asp-controller="Account" asp-action="Register" asp-route-returnUrl="@authReturnUrl">Register</a>
             </span>
             <button class="mvc-nav-logout" type="button" data-auth-logout hidden>Sign out</button>
         </nav>
