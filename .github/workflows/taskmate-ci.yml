@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: taskmate-ci-${{ github.ref }}
+  group: taskmate-ci-\${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -40,5 +40,33 @@ jobs:
       - name: Check frontend JavaScript syntax
         run: for file in app/Frontend/*.js; do node --check "$file"; done
 
-      - name: Test
+      - name: Test .NET suite
         run: dotnet test app/TaskMate.slnx --configuration Release --no-build --logger "console;verbosity=normal"
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install browser test dependencies
+        working-directory: app/tests/TaskMate.Browser.Tests
+        run: npm install --no-audit --no-fund
+
+      - name: Install Playwright Chromium
+        working-directory: app/tests/TaskMate.Browser.Tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser end-to-end tests
+        working-directory: app/tests/TaskMate.Browser.Tests
+        env:
+          CI: "true"
+        run: npm test
+
+      - name: Upload browser test traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: taskmate-browser-test-results
+          path: app/tests/TaskMate.Browser.Tests/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
