@@ -12,7 +12,8 @@ public sealed class MvcRoutingTests : IClassFixture<TaskMateApiFactory>
     {
         _client = factory.CreateClient(new WebApplicationFactoryClientOptions
         {
-            AllowAutoRedirect = false
+            AllowAutoRedirect = false,
+            HandleCookies = true
         });
     }
 
@@ -40,7 +41,9 @@ public sealed class MvcRoutingTests : IClassFixture<TaskMateApiFactory>
         var response = await _client.GetAsync(path);
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.StartsWith("/Account/Login?returnUrl=", response.Headers.Location?.OriginalString);
+        var location = new Uri(_client.BaseAddress!, response.Headers.Location!);
+        Assert.Equal("/Account/Login", location.AbsolutePath);
+        Assert.Contains("returnUrl=", location.Query);
     }
 
     [Fact]

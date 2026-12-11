@@ -17,7 +17,8 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
         _factory = factory;
         _client = factory.CreateClient(new WebApplicationFactoryClientOptions
         {
-            AllowAutoRedirect = false
+            AllowAutoRedirect = false,
+            HandleCookies = true
         });
     }
 
@@ -49,7 +50,9 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
         var response = await _client.GetAsync(path);
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.StartsWith("/Account/Login?returnUrl=", response.Headers.Location?.OriginalString);
+        var location = new Uri(_client.BaseAddress!, response.Headers.Location!);
+        Assert.Equal("/Account/Login", location.AbsolutePath);
+        Assert.Contains("returnUrl=", location.Query);
     }
 
     [Fact]
@@ -71,15 +74,22 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
         var loginHtml = await loginPage.Content.ReadAsStringAsync();
         var antiforgeryToken = ExtractAntiforgeryToken(loginHtml);
 
-        var login = await _client.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
+        var loginRequest = new HttpRequestMessage(HttpMethod.Post, "/Account/Login")
         {
-            ["email"] = email,
-            ["password"] = password,
-            ["returnUrl"] = "/Tasks",
-            ["__RequestVerificationToken"] = antiforgeryToken
-        }));
+            Content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["email"] = email,
+                ["password"] = password,
+                ["returnUrl"] = "/Tasks",
+                ["__RequestVerificationToken"] = antiforgeryToken
+            })
+        };
+        loginRequest.Headers.Add("RequestVerificationToken", antiforgeryToken);
+        var login = await _client.SendAsync(loginRequest);
 
-        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        var loginBodyText = await login.Content.ReadAsStringAsync();
+        Assert.True(login.StatusCode == HttpStatusCode.OK,
+            $"MVC login failed with {(int)login.StatusCode}: {loginBodyText}");
         Assert.Contains(login.Headers.Contains("Set-Cookie") ? login.Headers.GetValues("Set-Cookie") : [], value =>
             value.Contains(".AspNetCore.TaskMate.MvcAuth", StringComparison.Ordinal));
         using var loginJson = JsonDocument.Parse(await login.Content.ReadAsStringAsync());
@@ -94,10 +104,15 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
         var apiWithoutBearer = await _client.GetAsync("/api/tasks");
         Assert.Equal(HttpStatusCode.Unauthorized, apiWithoutBearer.StatusCode);
 
-        var logout = await _client.PostAsync("/Account/Logout", new FormUrlEncodedContent(new Dictionary<string, string>
+        var logoutRequest = new HttpRequestMessage(HttpMethod.Post, "/Account/Logout")
         {
-            ["__RequestVerificationToken"] = antiforgeryToken
-        }));
+            Content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["__RequestVerificationToken"] = antiforgeryToken
+            })
+        };
+        logoutRequest.Headers.Add("RequestVerificationToken", antiforgeryToken);
+        var logout = await _client.SendAsync(logoutRequest);
         Assert.Equal(HttpStatusCode.OK, logout.StatusCode);
 
         var afterLogout = await _client.GetAsync("/Tasks");
