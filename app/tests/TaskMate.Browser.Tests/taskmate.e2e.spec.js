@@ -9,8 +9,11 @@ async function registerUser(page, returnUrl = "/Tasks") {
   await page.getByLabel("Password").fill("Strong-password-123!");
   await page.getByRole("button", { name: "Create my account" }).click();
 
-  await expect(page).toHaveURL(/\/Tasks$/);
-  await expect(page.getByRole("heading", { name: "My tasks" })).toBeVisible();
+  const expectedUrl = new URL(returnUrl, page.url()).toString();
+  await expect(page).toHaveURL(expectedUrl);
+  await expect(page.getByRole("heading", {
+    name: returnUrl === "/StudyPage" ? "Focus timer" : "My tasks"
+  })).toBeVisible();
   await expect(page.locator("body")).toHaveAttribute("data-server-authenticated", "true");
   await expect(page.locator("form[data-auth-logout]")).toBeVisible();
 }
@@ -159,7 +162,10 @@ test("creates and edits courses and exams, then displays an exam in the calendar
   await page.locator('[data-create-form] input[name="title"]').fill(examTitle);
   await page.locator('[data-create-form] input[name="scheduledAtUtc"]').fill(examDateTime);
   await page.locator('[data-create-form] input[name="durationMinutes"]').fill("90");
-  await page.locator('[data-create-form] select[name="courseId"]').selectOption({ label: updatedCourseName });
+  const examCourseSelect = page.locator('[data-create-form] select[name="courseId"]');
+  const examCourseOption = examCourseSelect.locator("option").filter({ hasText: updatedCourseName });
+  await expect(examCourseOption).toHaveCount(1);
+  await examCourseSelect.selectOption(await examCourseOption.getAttribute("value"));
   await page.locator('[data-create-form] input[name="location"]').fill("E2E Hall");
   await page.getByRole("button", { name: "Schedule exam" }).click();
 
