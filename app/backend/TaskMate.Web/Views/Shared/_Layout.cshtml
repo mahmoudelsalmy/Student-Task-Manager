@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="/mvc.css" />
     <script src="/theme-init.js"></script>
 </head>
-<body>
+<body data-requires-auth="@((ViewData["RequiresAuth"] as bool?) == true ? "true" : "false")">
     <header class="mvc-header">
         <a class="mvc-brand" asp-controller="Home" asp-action="Index">TaskMate<span>.</span></a>
         <nav aria-label="Main navigation">
@@ -23,8 +23,8 @@
             <a asp-controller="Exams" asp-action="Index">Exams</a>
             <a href="/legacy">Full application</a>
             <span data-auth-links>
-                <a asp-controller="Account" asp-action="Login">Sign in</a>
-                <a asp-controller="Account" asp-action="Register">Register</a>
+                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]">Sign in</a>
+                <a asp-controller="Account" asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]">Register</a>
             </span>
             <button class="mvc-nav-logout" type="button" data-auth-logout hidden>Sign out</button>
         </nav>
