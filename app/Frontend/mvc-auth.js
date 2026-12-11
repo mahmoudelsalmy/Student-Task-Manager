@@ -168,5 +168,5 @@
     }
   };
 
-  void bootstrapAndValidateSession();
+  window.taskMateAuthReady = bootstrapAndValidateSession();
 })();

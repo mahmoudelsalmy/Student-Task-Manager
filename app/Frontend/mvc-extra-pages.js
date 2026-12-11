@@ -220,7 +220,7 @@
     root.querySelector("[data-refresh]").addEventListener("click",loadCalendar);
     root.querySelector("[data-month-prev]").addEventListener("click",()=>{state.cursor=new Date(state.cursor.getFullYear(),state.cursor.getMonth()-1,1);void loadCalendar();});
     root.querySelector("[data-month-next]").addEventListener("click",()=>{state.cursor=new Date(state.cursor.getFullYear(),state.cursor.getMonth()+1,1);void loadCalendar();});
-    void loadCalendar();
+    void (async()=>{ await (window.taskMateAuthReady || Promise.resolve()); await loadCalendar(); })();
     return;
   }
 
@@ -269,7 +269,7 @@
     catch(error){setFeedback(error.message,true);}
   });
   (async()=>{
-    try{await loadPlannerReferences();await loadPlan();}
+    try{await (window.taskMateAuthReady || Promise.resolve());await loadPlannerReferences();await loadPlan();}
     catch(error){items.innerHTML='<p class="mvc-muted">'+esc(error.message)+'</p>';setFeedback(error.message,true);}
   })();
 })();

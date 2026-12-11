@@ -132,7 +132,7 @@
     });
     for (const [name,param] of [["status","status"],["category","category"],["priority","priority"],
       ["dueFrom","dueFrom"],["dueThrough","dueThrough"]]) {
-      const value = root.querySelector('[name="' + name + '"]')?.value;
+      const value = root.querySelector('[data-task-filter][name="' + name + '"]')?.value;
       if (value) params.set(param, value);
     }
     const search = root.querySelector('[name="search"]')?.value.trim();
@@ -241,7 +241,11 @@
       if (page === "tasks") renderPagination(result);
       const editId = new URLSearchParams(location.search).get("edit");
       if (editId && !form.dataset.openedFromQuery) {
-        const item = state.items.find(value => value.id.toLowerCase() === editId.toLowerCase());
+        let item = state.items.find(value => value.id.toLowerCase() === editId.toLowerCase());
+        if (!item) {
+          try { item = await request(config.endpoint + "/" + encodeURIComponent(editId)); }
+          catch { /* The linked record may have been deleted. */ }
+        }
         if (item) { form.dataset.openedFromQuery = "true"; beginEdit(item); }
       }
     } catch (error) {
@@ -346,6 +350,7 @@
 
   (async () => {
     try {
+      await (window.taskMateAuthReady || Promise.resolve());
       await loadCourses();
       await load();
     } catch (error) {
