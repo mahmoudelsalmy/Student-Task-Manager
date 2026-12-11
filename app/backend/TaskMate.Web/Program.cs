@@ -131,7 +131,7 @@ var app = builder.Build();
 // During local development, prefer the editable Frontend directory over the
 // copied wwwroot files so changes are visible without serving stale assets.
 var sourceFrontendPath = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "..", "Frontend"));
-if (app.Environment.IsDevelopment() && Directory.Exists(sourceFrontendPath))
+if ((app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing")) && Directory.Exists(sourceFrontendPath))
 {
     app.Environment.WebRootFileProvider = new CompositeFileProvider(
         new PhysicalFileProvider(sourceFrontendPath),

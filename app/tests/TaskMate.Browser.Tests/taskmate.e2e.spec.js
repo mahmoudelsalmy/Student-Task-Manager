@@ -3,6 +3,7 @@ import { test, expect } from "@playwright/test";
 
 async function registerUser(page, returnUrl = "/Tasks") {
   await page.goto("/Account/Register?returnUrl=" + encodeURIComponent(returnUrl));
+  await expect.poll(() => page.evaluate(() => typeof window.taskMateAuthReady)).toBe("object");
   await page.getByLabel("Full name").fill("TaskMate Browser Tester");
   await page.getByLabel("Email address").fill("browser-" + randomUUID() + "@example.com");
   await page.getByLabel("Password").fill("Strong-password-123!");
