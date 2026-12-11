@@ -98,7 +98,11 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
 
         var protectedPage = await _client.GetAsync("/Tasks");
         Assert.Equal(HttpStatusCode.OK, protectedPage.StatusCode);
-        Assert.Contains("data-requires-auth=\"true\"", await protectedPage.Content.ReadAsStringAsync());
+        var protectedHtml = await protectedPage.Content.ReadAsStringAsync();
+        Assert.Contains("data-requires-auth=\"true\"", protectedHtml);
+        // Authentication changes the anti-forgery identity, so use a fresh token
+        // rendered for the signed-in principal when signing out.
+        var logoutAntiforgeryToken = ExtractAntiforgeryToken(protectedHtml);
 
         // The auth cookie is intentionally not a valid API credential.
         var apiWithoutBearer = await _client.GetAsync("/api/tasks");
@@ -108,12 +112,14 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
         {
             Content = new FormUrlEncodedContent(new Dictionary<string, string>
             {
-                ["__RequestVerificationToken"] = antiforgeryToken
+                ["__RequestVerificationToken"] = logoutAntiforgeryToken
             })
         };
-        logoutRequest.Headers.Add("RequestVerificationToken", antiforgeryToken);
+        logoutRequest.Headers.Add("RequestVerificationToken", logoutAntiforgeryToken);
         var logout = await _client.SendAsync(logoutRequest);
-        Assert.Equal(HttpStatusCode.OK, logout.StatusCode);
+        var logoutBody = await logout.Content.ReadAsStringAsync();
+        Assert.True(logout.StatusCode == HttpStatusCode.OK,
+            $"MVC logout failed with {(int)logout.StatusCode}: {logoutBody}");
 
         var afterLogout = await _client.GetAsync("/Tasks");
         Assert.Equal(HttpStatusCode.Redirect, afterLogout.StatusCode);
