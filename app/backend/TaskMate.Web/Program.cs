@@ -12,6 +12,7 @@ using System.Threading.RateLimiting;
 using TaskMate.Api.Data;
 using TaskMate.Api.Repositories;
 using TaskMate.Api.Services;
+using TaskMate.Web.Controllers;
 
 var builder = WebApplication.CreateBuilder(args);
 
