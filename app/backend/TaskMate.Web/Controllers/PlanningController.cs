@@ -8,5 +8,8 @@ public sealed class PlanningController : AuthenticatedMvcController
     public IActionResult Calendar() => View();
 
     [HttpGet]
+    public IActionResult Board() => View();
+
+    [HttpGet]
     public IActionResult Planner() => View();
 }

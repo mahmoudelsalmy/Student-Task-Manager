@@ -34,6 +34,7 @@ public sealed class MvcRoutingTests : IClassFixture<TaskMateApiFactory>
     [InlineData("/Courses")]
     [InlineData("/Exams")]
     [InlineData("/Planning/Calendar")]
+    [InlineData("/Planning/Board")]
     [InlineData("/Planning/Planner")]
     [InlineData("/StudyPage")]
     public async Task MigratedMvcPages_RequireAuthentication(string path)

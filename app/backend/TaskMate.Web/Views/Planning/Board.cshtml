@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "Kanban board";
+}
+<section class="mvc-page" data-page="board">
+    <div class="mvc-page-heading"><div><p class="mvc-eyebrow">WORK IN PROGRESS</p><h1>Kanban board</h1><p>Move tasks through To do, In progress and Completed.</p></div><a class="mvc-text-link" asp-controller="Tasks" asp-action="Index">Manage tasks</a></div>
+    <section class="mvc-list-card">
+        <div class="mvc-list-heading"><h2>Your task board</h2><button class="mvc-secondary-button" type="button" data-refresh>Refresh</button></div>
+        <p class="mvc-feedback" data-feedback role="status"></p>
+        <div data-board><p class="mvc-muted">Loading board…</p></div>
+    </section>
+</section>
+@section Scripts { <script src="/mvc-board.js" defer></script> }
