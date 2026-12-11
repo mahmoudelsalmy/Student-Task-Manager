@@ -133,6 +133,54 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
     }
 
     [Fact]
+    public async Task MvcRegister_CreatesCookieSessionAndKeepsApiJwtAuthentication()
+    {
+        var email = $"mvc-register-{Guid.NewGuid():N}@example.com";
+        const string password = "Strong-password-123";
+
+        var registerPage = await _client.GetAsync("/Account/Register");
+        Assert.Equal(HttpStatusCode.OK, registerPage.StatusCode);
+        var antiforgeryToken = ExtractAntiforgeryToken(await registerPage.Content.ReadAsStringAsync());
+
+        var request = new HttpRequestMessage(HttpMethod.Post, "/Account/Register")
+        {
+            Content = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["name"] = "MVC Registered User",
+                ["email"] = email,
+                ["password"] = password,
+                ["returnUrl"] = "/Courses",
+                ["__RequestVerificationToken"] = antiforgeryToken
+            })
+        };
+        request.Headers.Add("RequestVerificationToken", antiforgeryToken);
+        var register = await _client.SendAsync(request);
+
+        var responseBody = await register.Content.ReadAsStringAsync();
+        Assert.True(register.StatusCode == HttpStatusCode.OK,
+            $"MVC registration failed with {(int)register.StatusCode}: {responseBody}");
+        Assert.Contains(register.Headers.Contains("Set-Cookie") ? register.Headers.GetValues("Set-Cookie") : [], value =>
+            value.Contains(".AspNetCore.TaskMate.MvcAuth", StringComparison.Ordinal));
+
+        using var payload = JsonDocument.Parse(responseBody);
+        var jwt = payload.RootElement.GetProperty("accessToken").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(jwt));
+        Assert.Equal("/Courses", payload.RootElement.GetProperty("returnUrl").GetString());
+
+        var protectedPage = await _client.GetAsync("/Courses");
+        Assert.Equal(HttpStatusCode.OK, protectedPage.StatusCode);
+
+        var accessToken = await _client.GetAsync("/Account/AccessToken");
+        Assert.Equal(HttpStatusCode.OK, accessToken.StatusCode);
+        using var tokenPayload = JsonDocument.Parse(await accessToken.Content.ReadAsStringAsync());
+        Assert.Equal(jwt, tokenPayload.RootElement.GetProperty("accessToken").GetString());
+
+        // The cookie authenticates MVC routes, but it must not authenticate API routes.
+        var apiWithoutBearer = await _client.GetAsync("/api/tasks");
+        Assert.Equal(HttpStatusCode.Unauthorized, apiWithoutBearer.StatusCode);
+    }
+
+    [Fact]
     public async Task Login_RejectsExternalReturnUrl()
     {
         var email = $"mvc-safe-return-{Guid.NewGuid():N}@example.com";
