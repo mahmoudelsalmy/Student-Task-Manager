@@ -27,6 +27,7 @@
             <a asp-controller="Courses" asp-action="Index">Courses</a>
             <a asp-controller="Exams" asp-action="Index">Exams</a>
             <a href="/legacy">Full application</a>
+            <button class="mvc-theme-toggle" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
             <span data-auth-links>
                 <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@authReturnUrl">Sign in</a>
                 <a asp-controller="Account" asp-action="Register" asp-route-returnUrl="@authReturnUrl">Register</a>
@@ -40,6 +41,7 @@
     <main class="mvc-main">
         @RenderBody()
     </main>
+    <script src="/mvc-theme.js" defer></script>
     <script src="/mvc-auth.js" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

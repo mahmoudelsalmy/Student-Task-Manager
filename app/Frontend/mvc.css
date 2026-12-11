@@ -58,3 +58,6 @@
 .mvc-goal-progress span { background:var(--primary); border-radius:inherit; display:block; height:100%; }
 @media(max-width:800px) { .mvc-kanban-board { grid-template-columns:1fr; } }
 @media(max-width:650px) { .mvc-goal-form { grid-template-columns:1fr; } }
+
+.mvc-theme-toggle { background:var(--surface); border:1px solid var(--border-strong); border-radius:var(--radius-sm); color:var(--text-2); cursor:pointer; font:600 var(--fs-sm) var(--font-sans); padding:.4rem .65rem; }
+.mvc-theme-toggle:hover { border-color:var(--primary); color:var(--primary-text); }
