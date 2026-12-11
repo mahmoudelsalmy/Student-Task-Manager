@@ -43,7 +43,7 @@
           const priority=document.createElement("span");priority.className="mvc-kanban-priority priority-"+task.priority.toLowerCase();priority.textContent=task.priority;
           const link=document.createElement("a");link.href="/Tasks?edit="+encodeURIComponent(task.id);link.textContent=task.title;
           const detail=document.createElement("p");detail.textContent=[task.category,task.dueDate?"Due "+task.dueDate:"No due date"].join(" · ");
-          const select=document.createElement("select");select.dataset-status=task.id;select.setAttribute("aria-label","Move "+task.title);
+          const select=document.createElement("select");select.dataset.status=task.id;select.setAttribute("aria-label","Move "+task.title);
           columns.forEach(([value,label])=>select.add(new Option(label,value)));select.value=task.status;
           card.append(priority,link,detail,select);group.append(card);
         });
