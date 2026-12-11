@@ -177,7 +177,7 @@ test("creates and edits courses and exams, then displays an exam in the calendar
   await showCalendarMonthFor(page, examDate);
   const calendarExam = page.locator(".mvc-calendar-event").filter({ hasText: examTitle });
   await expect(calendarExam).toBeVisible();
-  await expect(calendarExam).toHaveAttribute("href", /\\/Exams\\?edit=/);
+  await expect(calendarExam).toHaveAttribute("href", /\/Exams\?edit=/);
 
   await page.goto("/Exams");
   examCard = page.locator(".mvc-record").filter({ hasText: examTitle });
@@ -218,9 +218,9 @@ test("moves a task on the Kanban board and opens its calendar deadline", async (
   await showCalendarMonthFor(page, due.date);
   const deadline = page.locator(".mvc-calendar-event").filter({ hasText: taskTitle });
   await expect(deadline).toBeVisible();
-  await expect(deadline).toHaveAttribute("href", /\\/Tasks\\?edit=/);
+  await expect(deadline).toHaveAttribute("href", /\/Tasks\?edit=/);
   await deadline.click();
-  await expect(page).toHaveURL(/\\/Tasks\\?edit=/);
+  await expect(page).toHaveURL(/\/Tasks\?edit=/);
   await expect(page.locator('[data-create-form] input[name="title"]')).toHaveValue(taskTitle);
 
   const taskCard = page.locator(".mvc-record").filter({ hasText: taskTitle });

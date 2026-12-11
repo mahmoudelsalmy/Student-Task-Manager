@@ -40,6 +40,9 @@ jobs:
       - name: Check frontend JavaScript syntax
         run: for file in app/Frontend/*.js; do node --check "$file"; done
 
+      - name: Check browser test JavaScript syntax
+        run: node --check app/tests/TaskMate.Browser.Tests/taskmate.e2e.spec.js
+
       - name: Test .NET suite
         run: dotnet test app/TaskMate.slnx --configuration Release --no-build --logger "console;verbosity=normal"
 
