@@ -2,20 +2,47 @@
     ViewData["Title"] = "Focus timer";
 }
 <section class="mvc-page" data-page="study">
-    <div class="mvc-page-heading"><div><p class="mvc-eyebrow">FOCUS MODE</p><h1>Focus timer</h1><p>Work in focused intervals and keep a record of completed sessions.</p></div><a class="mvc-text-link" asp-controller="Home" asp-action="Index">Dashboard</a></div>
-    <div class="mvc-login-note" data-login-note hidden>Sign in first using <a href="/Account/Login">the full TaskMate app</a>, then return here to save sessions.</div>
+    <div class="mvc-page-heading"><div><p class="mvc-eyebrow">FOCUS MODE</p><h1>Focus timer</h1><p>Work in focused intervals, link your study and track weekly goals.</p></div><a class="mvc-text-link" asp-controller="Home" asp-action="Index">Dashboard</a></div>
     <section class="mvc-timer-card">
-        <p class="mvc-eyebrow" data-timer-mode-label>FOCUS SESSION</p><div class="mvc-clock" data-clock>25:00</div><p class="mvc-muted" data-timer-status>Ready when you are.</p>
-        <div class="mvc-timer-controls"><button class="mvc-primary-link" type="button" data-start>Start focus</button><button class="mvc-secondary-button" type="button" data-pause disabled>Pause</button><button class="mvc-secondary-button" type="button" data-reset>Reset</button></div>
+        <label class="mvc-timer-mode-label">Session type<select data-mode aria-label="Timer session type"><option value="focus">Focus</option><option value="short">Short break</option><option value="long">Long break</option></select></label>
+        <p class="mvc-eyebrow" data-timer-mode-label>FOCUS SESSION</p>
+        <div class="mvc-clock" data-clock>25:00</div>
+        <p class="mvc-muted" data-timer-status role="status">Ready when you are.</p>
+        <div class="mvc-timer-controls">
+            <button class="mvc-primary-link" type="button" data-start>Start focus</button>
+            <button class="mvc-secondary-button" type="button" data-pause disabled>Pause</button>
+            <button class="mvc-secondary-button" type="button" data-reset>Reset</button>
+            <button class="mvc-secondary-button" type="button" data-retry-save hidden>Retry save</button>
+        </div>
         <div class="mvc-form-grid mvc-timer-settings">
             <label>Focus (minutes)<input type="number" min="1" max="120" value="25" data-focus-minutes></label>
             <label>Short break<input type="number" min="1" max="60" value="5" data-short-minutes></label>
             <label>Long break<input type="number" min="1" max="60" value="15" data-long-minutes></label>
             <label>Link to course<select data-course><option value="">No course</option></select></label>
             <label>Link to task<select data-task><option value="">No task</option></select></label>
+            <label class="mvc-form-full">Session notes<input type="text" maxlength="1000" data-notes placeholder="What are you focusing on?"></label>
         </div>
     </section>
-    <section class="mvc-study-stats"><article class="mvc-stat-card"><span>This week</span><strong data-week>—</strong></article><article class="mvc-stat-card"><span>This month</span><strong data-month>—</strong></article><article class="mvc-stat-card"><span>All time</span><strong data-total>—</strong></article></section>
-    <section class="mvc-list-card"><div class="mvc-list-heading"><h2>Recent focus sessions</h2><button class="mvc-secondary-button" type="button" data-refresh>Refresh</button></div><div class="mvc-items" data-items><p class="mvc-muted">Loading focus history…</p></div></section>
+    <section class="mvc-study-stats">
+        <article class="mvc-stat-card"><span>This week</span><strong data-week>—</strong></article>
+        <article class="mvc-stat-card"><span>This month</span><strong data-month>—</strong></article>
+        <article class="mvc-stat-card"><span>All time</span><strong data-total>—</strong></article>
+    </section>
+    <section class="mvc-list-card">
+        <div class="mvc-list-heading"><h2>Weekly study goals</h2><button class="mvc-secondary-button" type="button" data-refresh-goals>Refresh</button></div>
+        <form class="mvc-goal-form" data-goal-form>
+            <input type="hidden" name="id" value="">
+            <label>Goal title<input name="title" maxlength="100" required placeholder="e.g. Control Systems revision"></label>
+            <label>Target minutes per week<input name="targetMinutesPerWeek" type="number" min="30" max="3000" step="30" value="300" required></label>
+            <label>Course (optional)<select name="courseId" data-goal-course><option value="">All courses</option></select></label>
+            <div class="mvc-form-actions"><button class="mvc-primary-link" type="submit"><span data-goal-submit>Add goal</span></button><button class="mvc-secondary-button" type="button" data-goal-cancel hidden>Cancel edit</button></div>
+            <p class="mvc-feedback" data-goal-feedback role="status"></p>
+        </form>
+        <div class="mvc-items" data-goals><p class="mvc-muted">Loading goals…</p></div>
+    </section>
+    <section class="mvc-list-card">
+        <div class="mvc-list-heading"><h2>Recent focus sessions</h2><button class="mvc-secondary-button" type="button" data-refresh>Refresh</button></div>
+        <div class="mvc-items" data-items><p class="mvc-muted">Loading focus history…</p></div>
+    </section>
 </section>
 @section Scripts { <script src="/mvc-study.js" defer></script> }

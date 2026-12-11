@@ -32,3 +32,29 @@
   .mvc-planner-entry { align-items:flex-start; flex-direction:column; }
   .mvc-planner-day-heading { align-items:flex-start; flex-direction:column; }
 }
+
+.mvc-kanban-board { display:grid; gap:.8rem; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.mvc-kanban-column { background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-md); min-width:0; padding:.8rem; }
+.mvc-kanban-heading { align-items:center; display:flex; justify-content:space-between; margin-bottom:.75rem; }
+.mvc-kanban-heading h2 { font-size:var(--fs-md); }
+.mvc-kanban-heading span { background:var(--surface); border-radius:999px; color:var(--text-2); font-size:var(--fs-xs); padding:.2rem .5rem; }
+.mvc-kanban-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); display:grid; gap:.45rem; margin-bottom:.65rem; padding:.75rem; }
+.mvc-kanban-card a { color:var(--text); font-weight:700; overflow-wrap:anywhere; }
+.mvc-kanban-card p { color:var(--text-3); font-size:var(--fs-xs); }
+.mvc-kanban-card select { width:100%; }
+.mvc-kanban-priority { font-size:var(--fs-xs); font-weight:750; }
+.mvc-kanban-priority.priority-high { color:var(--danger); }
+.mvc-kanban-priority.priority-medium { color:var(--warning); }
+.mvc-kanban-priority.priority-low { color:var(--text-3); }
+.mvc-timer-mode-label { align-items:center; color:var(--text-2); display:flex; gap:.55rem; }
+.mvc-timer-mode-label select { max-width:160px; }
+.mvc-goal-form { border-bottom:1px solid var(--border); display:grid; gap:.75rem; grid-template-columns:repeat(3,minmax(0,1fr)); padding:1rem 0; }
+.mvc-goal-form label { color:var(--text-2); display:grid; font-size:var(--fs-sm); font-weight:650; gap:.35rem; }
+.mvc-goal-form input,.mvc-goal-form select { min-width:0; width:100%; }
+.mvc-goal-form [data-goal-feedback],.mvc-goal-form .mvc-form-actions { grid-column:1/-1; }
+.mvc-goal-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); display:grid; gap:.6rem; margin-top:.7rem; padding:1rem; }
+.mvc-goal-heading { align-items:center; display:flex; flex-wrap:wrap; gap:.8rem; justify-content:space-between; }
+.mvc-goal-progress { background:var(--surface-2); border-radius:999px; height:9px; overflow:hidden; }
+.mvc-goal-progress span { background:var(--primary); border-radius:inherit; display:block; height:100%; }
+@media(max-width:800px) { .mvc-kanban-board { grid-template-columns:1fr; } }
+@media(max-width:650px) { .mvc-goal-form { grid-template-columns:1fr; } }
