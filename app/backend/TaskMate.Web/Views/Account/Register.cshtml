@@ -7,6 +7,8 @@
         <h1>Let’s get you organized.</h1>
         <p class="mvc-intro">Create your free account and make space for what matters.</p>
         <form class="mvc-auth-form" data-auth-form="register">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
             <label>Full name<input name="name" type="text" autocomplete="name" minlength="2" maxlength="80" required /></label>
             <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
             <label>Password<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required /><small>Use at least 12 characters.</small></label>

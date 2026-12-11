@@ -1,4 +1,5 @@
 using System.Net;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
 
 namespace TaskMate.Api.Tests;
@@ -9,7 +10,10 @@ public sealed class MvcRoutingTests : IClassFixture<TaskMateApiFactory>
 
     public MvcRoutingTests(TaskMateApiFactory factory)
     {
-        _client = factory.CreateClient();
+        _client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
     }
 
     [Fact]
@@ -31,12 +35,12 @@ public sealed class MvcRoutingTests : IClassFixture<TaskMateApiFactory>
     [InlineData("/Planning/Calendar")]
     [InlineData("/Planning/Planner")]
     [InlineData("/StudyPage")]
-    public async Task MigratedMvcPages_RenderSuccessfully(string path)
+    public async Task MigratedMvcPages_RequireAuthentication(string path)
     {
         var response = await _client.GetAsync(path);
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("text/html", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.StartsWith("/Account/Login?returnUrl=", response.Headers.Location?.OriginalString);
     }
 
     [Fact]

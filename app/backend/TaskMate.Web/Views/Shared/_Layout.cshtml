@@ -14,7 +14,8 @@
     <link rel="stylesheet" href="/mvc.css" />
     <script src="/theme-init.js"></script>
 </head>
-<body data-requires-auth="@((ViewData["RequiresAuth"] as bool?) == true ? "true" : "false")">
+<body data-requires-auth="@((ViewData["RequiresAuth"] as bool?) == true ? "true" : "false")"
+      data-server-authenticated="@((User.Identity?.IsAuthenticated == true) ? "true" : "false")">
     <header class="mvc-header">
         <a class="mvc-brand" asp-controller="Home" asp-action="Index">TaskMate<span>.</span></a>
         <nav aria-label="Main navigation">
@@ -29,7 +30,10 @@
                 <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@authReturnUrl">Sign in</a>
                 <a asp-controller="Account" asp-action="Register" asp-route-returnUrl="@authReturnUrl">Register</a>
             </span>
-            <button class="mvc-nav-logout" type="button" data-auth-logout hidden>Sign out</button>
+            <form class="mvc-logout-form" data-auth-logout method="post" asp-controller="Account" asp-action="Logout" hidden>
+                @Html.AntiForgeryToken()
+                <button class="mvc-nav-logout" type="submit">Sign out</button>
+            </form>
         </nav>
     </header>
     <main class="mvc-main">

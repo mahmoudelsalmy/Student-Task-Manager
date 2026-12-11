@@ -7,6 +7,8 @@
         <h1>Good to see you.</h1>
         <p class="mvc-intro">Sign in and pick up right where you left off.</p>
         <form class="mvc-auth-form" data-auth-form="login">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
             <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required /></label>
             <label>Password<input name="password" type="password" autocomplete="current-password" maxlength="128" required /></label>
             <p class="mvc-auth-error" data-auth-error role="alert" hidden></p>

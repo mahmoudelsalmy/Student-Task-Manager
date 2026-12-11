@@ -1,4 +1,7 @@
 using System.Net;
+using System.Text.RegularExpressions;
+using System.Text.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
 
 namespace TaskMate.Api.Tests;
@@ -6,10 +9,15 @@ namespace TaskMate.Api.Tests;
 public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
 {
     private readonly HttpClient _client;
+    private readonly TaskMateApiFactory _factory;
 
     public MvcAuthRoutingTests(TaskMateApiFactory factory)
     {
-        _client = factory.CreateClient();
+        _factory = factory;
+        _client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
     }
 
     [Theory]
@@ -25,6 +33,7 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
         Assert.Contains(expectedHeading, html);
         Assert.Contains("data-auth-form", html);
         Assert.Contains("/mvc-auth.js", html);
+        Assert.Contains("__RequestVerificationToken", html);
     }
 
     [Theory]
@@ -34,13 +43,87 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
     [InlineData("/Planning/Calendar")]
     [InlineData("/Planning/Planner")]
     [InlineData("/StudyPage")]
-    public async Task ProtectedMvcPages_AreMarkedForLoginGuard(string path)
+    public async Task ProtectedMvcPages_RedirectToLoginOnTheServer(string path)
     {
         var response = await _client.GetAsync(path);
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var html = await response.Content.ReadAsStringAsync();
-        Assert.Contains("data-requires-auth=\"true\"", html);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.StartsWith("/Account/Login?returnUrl=", response.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
+    public async Task CookieLogin_ProtectsMvcPages_WhileApiStillRequiresBearerToken()
+    {
+        var email = $"mvc-cookie-{Guid.NewGuid():N}@example.com";
+        const string password = "Strong-password-123";
+
+        using var apiClient = _factory.CreateClient();
+        var register = await apiClient.PostAsJsonAsync("/api/auth/register", new
+        {
+            name = "MVC Cookie User",
+            email,
+            password
+        });
+        Assert.Equal(HttpStatusCode.OK, register.StatusCode);
+
+        var loginPage = await _client.GetAsync("/Account/Login");
+        var loginHtml = await loginPage.Content.ReadAsStringAsync();
+        var antiforgeryToken = ExtractAntiforgeryToken(loginHtml);
+
+        var login = await _client.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["email"] = email,
+            ["password"] = password,
+            ["returnUrl"] = "/Tasks",
+            ["__RequestVerificationToken"] = antiforgeryToken
+        }));
+
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        Assert.Contains(login.Headers.Contains("Set-Cookie") ? login.Headers.GetValues("Set-Cookie") : [], value =>
+            value.Contains(".AspNetCore.TaskMate.MvcAuth", StringComparison.Ordinal));
+        using var loginJson = JsonDocument.Parse(await login.Content.ReadAsStringAsync());
+        Assert.False(string.IsNullOrWhiteSpace(loginJson.RootElement.GetProperty("accessToken").GetString()));
+        Assert.Equal("/Tasks", loginJson.RootElement.GetProperty("returnUrl").GetString());
+
+        var protectedPage = await _client.GetAsync("/Tasks");
+        Assert.Equal(HttpStatusCode.OK, protectedPage.StatusCode);
+        Assert.Contains("data-requires-auth=\"true\"", await protectedPage.Content.ReadAsStringAsync());
+
+        // The auth cookie is intentionally not a valid API credential.
+        var apiWithoutBearer = await _client.GetAsync("/api/tasks");
+        Assert.Equal(HttpStatusCode.Unauthorized, apiWithoutBearer.StatusCode);
+
+        var logout = await _client.PostAsync("/Account/Logout", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = antiforgeryToken
+        }));
+        Assert.Equal(HttpStatusCode.OK, logout.StatusCode);
+
+        var afterLogout = await _client.GetAsync("/Tasks");
+        Assert.Equal(HttpStatusCode.Redirect, afterLogout.StatusCode);
+    }
+
+    [Fact]
+    public async Task Login_RejectsExternalReturnUrl()
+    {
+        var email = $"mvc-safe-return-{Guid.NewGuid():N}@example.com";
+        const string password = "Strong-password-123";
+        using var apiClient = _factory.CreateClient();
+        var register = await apiClient.PostAsJsonAsync("/api/auth/register", new { name = "Safe Return User", email, password });
+        Assert.Equal(HttpStatusCode.OK, register.StatusCode);
+
+        var loginPage = await _client.GetAsync("/Account/Login?returnUrl=https://evil.example");
+        var antiforgeryToken = ExtractAntiforgeryToken(await loginPage.Content.ReadAsStringAsync());
+        var login = await _client.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["email"] = email,
+            ["password"] = password,
+            ["returnUrl"] = "https://evil.example",
+            ["__RequestVerificationToken"] = antiforgeryToken
+        }));
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        using var payload = JsonDocument.Parse(await login.Content.ReadAsStringAsync());
+        Assert.Equal("/", payload.RootElement.GetProperty("returnUrl").GetString());
     }
 
     [Fact]
@@ -50,5 +133,14 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains("data-requires-auth=\"false\"", html);
+    }
+
+    private static string ExtractAntiforgeryToken(string html)
+    {
+        var match = Regex.Match(html,
+            "<input[^>]*name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"",
+            RegexOptions.IgnoreCase);
+        Assert.True(match.Success, "The MVC page did not render an antiforgery request token.");
+        return WebUtility.HtmlDecode(match.Groups[1].Value);
     }
 }
