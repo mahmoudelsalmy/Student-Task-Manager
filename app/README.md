@@ -165,6 +165,18 @@ Example task create/update body:
 
 Send the returned token in `Authorization: Bearer <token>` for protected routes. Validation errors use ASP.NET Core Problem Details responses. A task ID that is missing or belongs to another user returns `404`.
 
+
+## MVC authentication
+
+The Razor pages use a separate ASP.NET Core authentication cookie. The cookie is `HttpOnly` and `SameSite=Lax`, and the app requires the `Secure` flag outside Development and Testing. Cookie lifetime matches the JWT access-token lifetime.
+
+- `GET /Account/Login` and `GET /Account/Register` render the MVC forms.
+- `POST /Account/Login` and `POST /Account/Register` validate antiforgery tokens, apply the auth rate limit, and issue the MVC cookie plus a JWT for API calls.
+- `GET /Account/AccessToken` returns the JWT to a browser that has a valid MVC cookie but no tab-scoped token. It requires the MVC cookie.
+- `POST /Account/Logout` validates antiforgery and clears the MVC cookie.
+
+MVC task, course, exam, calendar, planner, and focus pages require the cookie on the server. API controllers continue to require `Authorization: Bearer <token>`; the MVC cookie is not accepted as an API credential. The browser keeps the JWT in `sessionStorage` for same-origin API calls in the current tab, while the protected cookie authorizes MVC page requests.
+
 ## Configuration
 
 | Setting | Default | Notes |
