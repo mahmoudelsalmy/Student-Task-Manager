@@ -88,8 +88,10 @@
       await api("/api/study/sessions",{method:"POST",body:JSON.stringify(payload)});
       const completed=state.completedFocuses+1;
       const next=completed%4===0?"long":"short";
+      const courseId=payload.courseId||"",taskId=payload.taskId||"",notes=payload.notes||"";
       Object.assign(state,freshTimer(next));
       state.completedFocuses=completed;
+      state.courseId=courseId;state.taskId=taskId;state.notes=notes;
       persist();paint();timerMessage("Focus session saved. Take a well-earned break.");
       await loadHistory();
     }catch(error){
