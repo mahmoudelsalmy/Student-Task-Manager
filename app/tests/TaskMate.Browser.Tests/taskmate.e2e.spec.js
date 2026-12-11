@@ -149,6 +149,7 @@ test("creates and edits courses and exams, then displays an exam in the calendar
   await page.getByRole("button", { name: "Save changes" }).click();
   courseCard = page.locator(".mvc-record").filter({ hasText: updatedCourseName });
   await expect(courseCard).toBeVisible();
+  await expect(courseCard.locator(".mvc-course-swatch")).toHaveCSS("background-color", "rgb(100, 116, 139)");
   await expect(page.locator("[data-feedback]")).toHaveText("Changes saved.");
 
   const examTitle = "Browser Exam " + randomUUID();
