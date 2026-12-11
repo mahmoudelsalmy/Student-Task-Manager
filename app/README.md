@@ -10,8 +10,8 @@ It uses an ASP.NET Core 10 MVC + Web API, EF Core 10, SQLite, JWT bearer authent
 - JWT-protected, user-scoped task and course endpoints.
 - Course management with course name, code, instructor, semester, and display color.
 - Create, view, edit, complete, and delete tasks with due dates, priority, status, category, notes, and an optional course link.
-- Monthly deadline calendar, status-based Kanban board, and a seven-day study planner with suggested time based on upcoming exams and assignments.
-- Authenticated study-session creation, recent-session history, and total/weekly/monthly time summaries, with a Pomodoro focus timer and weekly goals in the browser UI. Browser-level tests are not implemented yet.
+- Monthly deadline calendar, status-based Kanban board, and a seven-day study planner with day-by-day suggested minutes based on non-completed task categories.
+- Authenticated study-session creation, recent-session history, and total/weekly/monthly time summaries, with a recoverable Pomodoro focus timer and weekly goals in the MVC UI.
 - Weekly study goals with optional course scope and progress calculated from completed sessions.
 - A saved seven-day study planner with editable study blocks linked to optional courses and tasks.
 - User-owned exam scheduling with course, local-time entry, duration, location and notes; assignments continue to use task categories.
@@ -68,7 +68,7 @@ From the `app` directory:
 dotnet test TaskMate.slnx --configuration Release
 ```
 
-The xUnit suite covers password hashing and verification, malformed password hashes, task text normalization, timestamps, authentication, task and course ownership, course validation, optional task-course links including deletion behavior, study-session API behavior, exams, study goals, and saved study-plan ownership and reference validation. Browser behavior does not yet have automated tests. GitHub Actions runs restore, build, and tests for changes under `app/`.
+The xUnit suite covers password hashing and verification, malformed password hashes, task text normalization, timestamps, authentication, task and course ownership, course validation, optional task-course links including deletion behavior, study-session API behavior, exams, study goals, and saved study-plan ownership and reference validation. Playwright browser tests cover the MVC workflows and the retained legacy entry point. Run them from `tests/TaskMate.Browser.Tests/` with `npm install`, `npx playwright install chromium`, and `npm test`. GitHub Actions runs restore, build, JavaScript syntax checks, the .NET suite, and the Chromium browser suite for changes under `app/`.
 
 ## Database migrations
 
@@ -190,7 +190,7 @@ The MVC interface is the primary migration target and uses the existing same-ori
 - `/Planning/Planner` — seven-day view of task deadlines and persisted study blocks, including create/edit/delete and optional course/task links.
 - `/StudyPage` — recoverable Pomodoro focus timer, completed-session history, weekly/monthly totals and editable weekly study goals.
 
-The original interface remains available at `/legacy` during migration and comparison. Do not remove it until browser-level regression checks confirm the MVC workflows cover the required behavior.
+The original interface remains available at `/legacy` as a compatibility path while the MVC application is the primary workflow. Keep it until a separate parity decision confirms it can be retired.
 
 ## Configuration
 
@@ -224,15 +224,15 @@ The app listens on port 8080 inside the container. Compose publishes host port 8
 TaskMate/
 ├── backend/TaskMate.Web/
 │   ├── Contracts/            # Request, response, and query DTOs
-│   ├── Controllers/          # Authentication, dashboard, and task endpoints
+│   ├── Controllers/          # MVC page controllers and Controllers/API endpoints
 │   ├── Data/                 # EF context, design-time factory, migrations
 │   ├── Domain/               # User/task entities and enums
 │   ├── Repositories/         # SQLite data access
 │   ├── Services/             # Authentication, hashing, JWT, task logic
 │   ├── appsettings.json
-│   └── TaskMate.Api.csproj
+│   └── TaskMate.Web.csproj
 ├── Frontend/                 # Responsive browser UI
-├── database/schema.sql       # SQL generated from the initial migration
+├── database/schema.sql       # SQL for the latest migration
 ├── scripts/                  # Local run helpers
 ├── Dockerfile
 ├── compose.yaml

@@ -10,7 +10,7 @@
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c =>
     ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]);
   const field = name => form.elements.namedItem(name);
-  const state = { cursor:new Date(), courses:[], tasks:[], blocks:[], exams:[] };
+  const state = { cursor:new Date(), courses:[], tasks:[], deadlineTasks:[], blocks:[], exams:[] };
 
   async function api(url, options = {}) {
     const accessToken = token();
@@ -47,13 +47,14 @@
     feedback.textContent=message||"";
     feedback.classList.toggle("is-error",Boolean(isError));
   }
-  async function getAllTasks(from,to) {
+  async function getAllTasks(from,to,excludeCompleted=false) {
     const results=[];
     let pageNumber=1,totalPages=1;
     do {
       const params=new URLSearchParams({page:String(pageNumber),pageSize:"100"});
       if(from)params.set("dueFrom",from);
       if(to)params.set("dueThrough",to);
+      if(excludeCompleted)params.set("excludeCompleted","true");
       const result=await api("/api/tasks?"+params.toString());
       results.push(...result.items);
       totalPages=result.totalPages;
@@ -75,15 +76,19 @@
       const [tasks,exams]=await Promise.all([
         getAllTasks(from,through), api("/api/exams")
       ]);
+      const monthExams=exams.filter(exam=>{
+        const stamp=localDate(new Date(exam.scheduledAtUtc));
+        return stamp>=from&&stamp<=through;
+      });
       state.tasks=tasks;
-      state.exams=exams;
+      state.exams=monthExams;
       const eventsByDay=new Map();
       const add=(stamp,event)=>{
         if(!eventsByDay.has(stamp))eventsByDay.set(stamp,[]);
         eventsByDay.get(stamp).push(event);
       };
       tasks.filter(task=>task.dueDate).forEach(task=>add(task.dueDate,{kind:"task",id:task.id,title:task.title,detail:task.status+" · "+task.priority,category:task.category}));
-      exams.forEach(exam=>add(localDate(new Date(exam.scheduledAtUtc)),{kind:"exam",id:exam.id,title:exam.title,detail:formatDateTime(exam.scheduledAtUtc)}));
+      monthExams.forEach(exam=>add(localDate(new Date(exam.scheduledAtUtc)),{kind:"exam",id:exam.id,title:exam.title,detail:formatDateTime(exam.scheduledAtUtc)}));
       const monthLabel=new Intl.DateTimeFormat(undefined,{month:"long",year:"numeric"}).format(anchor);
       root.querySelector("[data-period]").textContent=monthLabel;
       const grid=document.createElement("div");
@@ -113,7 +118,7 @@
         grid.append(cell);
       }
       items.replaceChildren(grid);
-      if(!tasks.length&&!exams.length){
+      if(!tasks.length&&!monthExams.length){
         const note=document.createElement("p");note.className="mvc-muted";note.textContent="No task deadlines or exams are scheduled in this month.";
         items.append(note);
       }
@@ -124,7 +129,7 @@
   }
 
   async function loadPlannerReferences() {
-    const [courses,tasks]=await Promise.all([api("/api/courses"),getAllTasks(null,null)]);
+    const [courses,tasks]=await Promise.all([api("/api/courses"),getAllTasks(null,null,true)]);
     state.courses=courses;
     state.tasks=tasks;
     populateCourses();
@@ -176,9 +181,9 @@
       const query=new URLSearchParams({fromUtc:from.toISOString(),throughUtc:next.toISOString()});
       const [blocks,tasks]=await Promise.all([
         api("/api/study/plan?"+query.toString()),
-        getAllTasks(localDate(from),localDate(throughDate))
+        getAllTasks(localDate(from),localDate(throughDate),true)
       ]);
-      state.blocks=blocks;state.tasks=tasks;
+      state.blocks=blocks;state.deadlineTasks=tasks;
       const days=document.createElement("div");days.className="mvc-planner-days";
       for(let dayIndex=0;dayIndex<7;dayIndex++){
         const day=new Date(from);day.setDate(from.getDate()+dayIndex);
@@ -187,14 +192,18 @@
         const heading=document.createElement("div");heading.className="mvc-planner-day-heading";
         const title=document.createElement("h3");title.textContent=formatDate(day);
         const add=document.createElement("button");add.type="button";add.className="mvc-secondary-button";add.dataset.addDate=stamp;add.textContent="Plan block";
-        heading.append(title,add);group.append(heading);
-        const due=tasks.filter(task=>task.dueDate===stamp);
+        const due=state.deadlineTasks.filter(task=>task.dueDate===stamp);
+        const planned=blocks.filter(block=>localDate(new Date(block.startsAtUtc))===stamp);
+        const suggestedMinutes=due.reduce((sum,task)=>sum+(task.category==="Exam"?60:task.category==="Assignment"?45:30),0);
+        const summary=document.createElement("p");summary.className="mvc-muted mvc-planner-day-summary";
+        summary.textContent=(due.length?due.length+" deadline"+(due.length===1?"":"s")+" · "+suggestedMinutes+" min suggested":"Open time")+
+          (planned.length?" · "+planned.length+" planned":"");
+        heading.append(title,summary,add);group.append(heading);
         due.forEach(task=>{
           const row=document.createElement("article");row.className="mvc-planner-entry is-deadline";
           row.innerHTML='<div><span class="mvc-entry-label">Deadline · '+esc(task.category)+'</span><strong>'+esc(task.title)+'</strong><small>'+esc(task.status+" · "+task.priority)+'</small></div><a href="/Tasks?edit='+encodeURIComponent(task.id)+'">Open task</a>';
           group.append(row);
         });
-        const planned=blocks.filter(block=>localDate(new Date(block.startsAtUtc))===stamp);
         planned.forEach(block=>{
           const course=state.courses.find(item=>item.id===block.courseId);
           const relatedTask=state.tasks.find(item=>item.id===block.taskId);

@@ -75,6 +75,19 @@ test("registers a user and completes the task lifecycle", async ({ page }) => {
   expect(pageErrors).toEqual([]);
 });
 
+test("serves the original SPA and same-origin API during the MVC migration", async ({ page }) => {
+  const legacyResponse = await page.goto("/legacy");
+  expect(legacyResponse?.status()).toBe(200);
+  await expect(page.locator("#auth-view")).toBeVisible();
+  await expect(page.locator("#app-view")).toBeAttached();
+
+  const appScript = await page.request.get("/app.js");
+  expect(appScript.status()).toBe(200);
+  const healthResponse = await page.request.get("/api/health");
+  expect(healthResponse.status()).toBe(200);
+  expect(await healthResponse.json()).toMatchObject({ status: "ok", service: "TaskMate API" });
+});
+
 test("all protected MVC screens render for an authenticated user without JavaScript errors", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
@@ -181,16 +194,29 @@ test("creates and edits courses and exams, then displays an exam in the calendar
   await expect(examCard).toContainText("Updated E2E Hall");
   await expect(page.locator("[data-feedback]")).toHaveText("Changes saved.");
 
+  const distantExamTitle = "Distant Browser Exam " + randomUUID();
+  const distantExamDateTime = localDateTime(42, 10);
+  await page.locator('[data-create-form] input[name="title"]').fill(distantExamTitle);
+  await page.locator('[data-create-form] input[name="scheduledAtUtc"]').fill(distantExamDateTime);
+  await page.locator('[data-create-form] input[name="durationMinutes"]').fill("60");
+  await page.locator('[data-create-form] select[name="courseId"]').selectOption("");
+  await page.locator('[data-create-form] input[name="location"]').fill("Distant Hall");
+  await page.getByRole("button", { name: "Schedule exam" }).click();
+  await expect(page.locator(".mvc-record").filter({ hasText: distantExamTitle })).toBeVisible();
+
   await showCalendarMonthFor(page, examDate);
   const calendarExam = page.locator(".mvc-calendar-event").filter({ hasText: examTitle });
   await expect(calendarExam).toBeVisible();
   await expect(calendarExam).toHaveAttribute("href", /\/Exams\?edit=/);
+  await expect(page.locator(".mvc-calendar-event").filter({ hasText: distantExamTitle })).toHaveCount(0);
 
   await page.goto("/Exams");
-  examCard = page.locator(".mvc-record").filter({ hasText: examTitle });
-  page.once("dialog", dialog => dialog.accept());
-  await examCard.getByRole("button", { name: "Delete" }).click();
-  await expect(page.locator(".mvc-record").filter({ hasText: examTitle })).toHaveCount(0);
+  for (const title of [examTitle, distantExamTitle]) {
+    const card = page.locator(".mvc-record").filter({ hasText: title });
+    page.once("dialog", dialog => dialog.accept());
+    await card.getByRole("button", { name: "Delete" }).click();
+    await expect(page.locator(".mvc-record").filter({ hasText: title })).toHaveCount(0);
+  }
 
   await page.goto("/Courses");
   courseCard = page.locator(".mvc-record").filter({ hasText: updatedCourseName });
@@ -262,10 +288,16 @@ test("creates, edits and deletes a linked study planner block", async ({ page })
 
   await page.goto("/Tasks");
   await page.locator('[data-create-form] input[name="title"]').fill(taskTitle);
-  await page.locator('[data-create-form] input[name="dueDate"]').fill(targetDate);
   await page.locator('[data-create-form] select[name="courseId"]').selectOption({ label: courseName });
   await page.getByRole("button", { name: "Add task" }).click();
   await expect(page.locator(".mvc-record").filter({ hasText: taskTitle })).toBeVisible();
+
+  const deadlineTitle = "Planner Deadline " + randomUUID();
+  await page.locator('[data-create-form] input[name="title"]').fill(deadlineTitle);
+  await page.locator('[data-create-form] input[name="dueDate"]').fill(targetDate);
+  await page.locator('[data-create-form] select[name="courseId"]').selectOption({ label: courseName });
+  await page.getByRole("button", { name: "Add task" }).click();
+  await expect(page.locator(".mvc-record").filter({ hasText: deadlineTitle })).toBeVisible();
 
   await page.goto("/Planning/Planner");
   await expect(page.locator(".mvc-planner-days")).toBeVisible();
@@ -276,7 +308,10 @@ test("creates, edits and deletes a linked study planner block", async ({ page })
   await page.locator('[data-create-form] input[name="startsAt"]').fill(targetValue);
   await page.locator('[data-create-form] input[name="durationMinutes"]').fill("60");
   await page.locator('[data-create-form] select[name="courseId"]').selectOption({ label: courseName });
-  await page.locator('[data-create-form] select[name="taskId"]').selectOption({ label: taskTitle });
+  const linkedTaskSelect = page.locator('[data-create-form] select[name="taskId"]');
+  await expect(linkedTaskSelect.locator("option").filter({ hasText: taskTitle })).toHaveCount(1);
+  await linkedTaskSelect.selectOption({ label: taskTitle });
+  await expect(page.locator(".mvc-planner-day-summary").filter({ hasText: "45 min suggested" })).toBeVisible();
   await page.getByRole("button", { name: "Add study block" }).click();
 
   let block = page.locator(".mvc-planner-entry.is-planned").filter({ hasText: blockTitle });
@@ -304,6 +339,8 @@ test("tracks weekly goals and persists focus timer controls and preferences", as
   page.on("pageerror", error => pageErrors.push(error.message));
   await registerUser(page, "/StudyPage");
   await page.goto("/StudyPage");
+  const userKey = await page.locator("body").getAttribute("data-user-key");
+  expect(userKey).toBeTruthy();
 
   const goalTitle = "Weekly Goal " + randomUUID();
   const updatedGoalTitle = goalTitle + " Updated";
@@ -338,6 +375,7 @@ test("tracks weekly goals and persists focus timer controls and preferences", as
   await expect(page.locator("[data-timer-status]")).toContainText("break is underway");
   await page.locator("[data-pause]").click();
   await expect(page.locator("[data-timer-status]")).toHaveText("Timer paused.");
+  expect(await page.evaluate(key => sessionStorage.getItem("taskmate.mvcPomodoro." + key), userKey)).not.toBeNull();
 
   await page.reload();
   await expect(page.locator("[data-mode]")).toHaveValue("short");

@@ -4,8 +4,9 @@
   if(!root)return;
   const $=selector=>root.querySelector(selector);
   const token=()=>sessionStorage.getItem("taskmate.accessToken");
-  const timerKey="taskmate.mvcPomodoro";
-  const prefsKey="taskmate.mvcPomodoroPrefs";
+  const userScope=document.body.dataset.userKey||"anonymous";
+  const timerKey="taskmate.mvcPomodoro."+userScope;
+  const prefsKey="taskmate.mvcPomodoroPrefs."+userScope;
   const durations=()=>({focus:Number($("[data-focus-minutes]").value)*60,short:Number($("[data-short-minutes]").value)*60,long:Number($("[data-long-minutes]").value)*60});
   const freshTimer=(mode="focus")=>({mode,running:false,remainingMs:durations()[mode]*1000,endsAtMs:0,startedAtMs:0,runStartedAtMs:0,activeSeconds:0,completedFocuses:0,courseId:"",taskId:"",notes:"",pendingSession:null});
   const restoreTimer=()=>{

@@ -61,3 +61,5 @@
 
 .mvc-theme-toggle { background:var(--surface); border:1px solid var(--border-strong); border-radius:var(--radius-sm); color:var(--text-2); cursor:pointer; font:600 var(--fs-sm) var(--font-sans); padding:.4rem .65rem; }
 .mvc-theme-toggle:hover { border-color:var(--primary); color:var(--primary-text); }
+
+.mvc-planner-day-summary { flex:1; font-size:var(--fs-xs); margin:0; }

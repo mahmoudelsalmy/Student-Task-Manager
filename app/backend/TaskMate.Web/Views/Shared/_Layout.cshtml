@@ -1,5 +1,6 @@
 @{
     var authReturnUrl = ViewData["ReturnUrl"] as string;
+    var userKey = User.FindFirst("sub")?.Value ?? "";
 }
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
@@ -15,7 +16,8 @@
     <script src="/theme-init.js"></script>
 </head>
 <body data-requires-auth="@((ViewData["RequiresAuth"] as bool?) == true ? "true" : "false")"
-      data-server-authenticated="@((User.Identity?.IsAuthenticated == true) ? "true" : "false")">
+      data-server-authenticated="@((User.Identity?.IsAuthenticated == true) ? "true" : "false")"
+      data-user-key="@userKey">
     <header class="mvc-header">
         <a class="mvc-brand" asp-controller="Home" asp-action="Index">TaskMate<span>.</span></a>
         <nav aria-label="Main navigation">
