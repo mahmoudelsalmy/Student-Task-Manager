@@ -203,7 +203,7 @@
           row.innerHTML='<div><span class="mvc-entry-label">Study block</span><strong>'+esc(block.title)+'</strong><small>'+esc([detail,course?.name,relatedTask?.title].filter(Boolean).join(" · "))+'</small></div>';
           const actions=document.createElement("div");actions.className="mvc-record-actions";
           const edit=document.createElement("button");edit.type="button";edit.className="mvc-secondary-button";edit.dataset.editBlock=block.id;edit.textContent="Edit";
-          const remove=document.createElement("button");remove.type="button";remove.className="mvc-delete-button";remove.dataset-delete-block=block.id;remove.textContent="Delete";
+          const remove=document.createElement("button");remove.type="button";remove.className="mvc-delete-button";remove.dataset.deleteBlock=block.id;remove.textContent="Delete";
           actions.append(edit,remove);row.append(actions);group.append(row);
         });
         if(!due.length&&!planned.length){const empty=document.createElement("p");empty.className="mvc-muted";empty.textContent="No deadlines or study blocks.";group.append(empty);}
