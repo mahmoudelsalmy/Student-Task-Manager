@@ -59,6 +59,8 @@ test("registers a user and completes the task lifecycle", async ({ page }) => {
 
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("body")).toHaveAttribute("data-server-authenticated", "true");
+  await expect(page.locator('form[data-auth-logout]')).toBeVisible();
 
   await page.locator('form[data-auth-logout] button[type="submit"]').click();
   await expect(page).toHaveURL(/\/Account\/Login$/);

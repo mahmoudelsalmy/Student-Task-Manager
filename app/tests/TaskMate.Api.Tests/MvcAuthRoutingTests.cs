@@ -105,6 +105,13 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
         Assert.Contains("data-requires-auth=\"true\"", protectedHtml);
         Assert.Contains("data-server-authenticated=\"true\"", protectedHtml);
 
+        // The public dashboard must hydrate an optional cookie principal too,
+        // otherwise its logout anti-forgery token is generated for a guest.
+        var dashboard = await _client.GetAsync("/");
+        Assert.Equal(HttpStatusCode.OK, dashboard.StatusCode);
+        var dashboardHtml = await dashboard.Content.ReadAsStringAsync();
+        Assert.Contains("data-server-authenticated=\"true\"", dashboardHtml);
+
         var restoredTokenResponse = await _client.GetAsync("/Account/AccessToken");
         Assert.Equal(HttpStatusCode.OK, restoredTokenResponse.StatusCode);
         using var restoredTokenJson = JsonDocument.Parse(await restoredTokenResponse.Content.ReadAsStringAsync());
