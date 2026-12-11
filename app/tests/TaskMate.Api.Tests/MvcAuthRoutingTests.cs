@@ -93,13 +93,20 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
         Assert.Contains(login.Headers.Contains("Set-Cookie") ? login.Headers.GetValues("Set-Cookie") : [], value =>
             value.Contains(".AspNetCore.TaskMate.MvcAuth", StringComparison.Ordinal));
         using var loginJson = JsonDocument.Parse(await login.Content.ReadAsStringAsync());
-        Assert.False(string.IsNullOrWhiteSpace(loginJson.RootElement.GetProperty("accessToken").GetString()));
+        var jwtAccessToken = loginJson.RootElement.GetProperty("accessToken").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(jwtAccessToken));
         Assert.Equal("/Tasks", loginJson.RootElement.GetProperty("returnUrl").GetString());
 
         var protectedPage = await _client.GetAsync("/Tasks");
         Assert.Equal(HttpStatusCode.OK, protectedPage.StatusCode);
         var protectedHtml = await protectedPage.Content.ReadAsStringAsync();
         Assert.Contains("data-requires-auth=\"true\"", protectedHtml);
+        Assert.Contains("data-server-authenticated=\"true\"", protectedHtml);
+
+        var restoredTokenResponse = await _client.GetAsync("/Account/AccessToken");
+        Assert.Equal(HttpStatusCode.OK, restoredTokenResponse.StatusCode);
+        using var restoredTokenJson = JsonDocument.Parse(await restoredTokenResponse.Content.ReadAsStringAsync());
+        Assert.Equal(jwtAccessToken, restoredTokenJson.RootElement.GetProperty("accessToken").GetString());
         // Authentication changes the anti-forgery identity, so use a fresh token
         // rendered for the signed-in principal when signing out.
         var logoutAntiforgeryToken = ExtractAntiforgeryToken(protectedHtml);
