@@ -581,9 +581,11 @@ async function deleteExam(exam){if(!await confirmAction({title:"Delete exam?",me
     if (["calendar", "kanban", "planner"].includes(view)) {
       $("#planning-prev").classList.toggle("hidden", view !== "calendar");
       $("#planning-next").classList.toggle("hidden", view !== "calendar");
+      $("#plan-block-add").classList.toggle("hidden", view !== "planner");
       renderPlanningView();
       return;
     }
+    $("#plan-block-add").classList.add("hidden");
     $("#tasks-heading").firstChild.textContent = `${VIEWS[view].title} `;
     loadTasks();
   }
