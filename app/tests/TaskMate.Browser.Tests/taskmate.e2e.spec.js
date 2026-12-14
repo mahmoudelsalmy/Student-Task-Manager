@@ -393,8 +393,19 @@ test("tracks weekly goals and persists focus timer controls and preferences", as
 
 test("loads notification preferences and persists changes", async ({ page }) => {
   await registerUser(page);
-  await page.goto("/Notifications");
+  await page.goto("/");
+  const notificationsCard = page.locator(".mvc-feature-card").filter({ hasText: "Notifications" });
+  await expect(notificationsCard).toBeVisible();
+  await notificationsCard.click();
+  await expect(page).toHaveURL(/\\/Notifications$/);
   await expect(page.getByRole("heading", { name: "Notifications" })).toBeVisible();
+  await expect(page.locator(".mvc-header")).toHaveCSS("display", "flex");
+  await expect(page.locator(".mvc-page")).toHaveCSS("display", "grid");
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileColumns = await page.locator(".mvc-form-grid").evaluate(element =>
+    getComputedStyle(element).gridTemplateColumns.split(" ").length
+  );
+  expect(mobileColumns).toBe(1);
   const taskPreference = page.locator('input[name="taskRemindersEnabled"]');
   const examPreference = page.locator('input[name="examRemindersEnabled"]');
   await expect(taskPreference).toBeChecked();
