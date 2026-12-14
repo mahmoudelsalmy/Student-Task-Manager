@@ -412,8 +412,8 @@ select { appearance: auto; }
 }
 
 .notification-heading h3 { font-size: 1rem; margin: 0; }
-.notification-heading time { color: var(--text-muted); font-size: .85rem; }
-.notification-card p { color: var(--text-muted); margin: 8px 0 12px; }
+.notification-heading time { color: var(--text-3); font-size: .85rem; }
+.notification-card p { color: var(--text-2); margin: 8px 0 12px; }
 .notification-card a { display: inline-block; margin-inline-start: 12px; }
 
 @media (max-width: 640px) {
