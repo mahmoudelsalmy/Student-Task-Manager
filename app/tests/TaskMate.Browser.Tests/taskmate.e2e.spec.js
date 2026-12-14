@@ -79,6 +79,7 @@ test("registers a user and completes the task lifecycle", async ({ page }) => {
   await page.goto("/Tasks");
   await page.locator('form[data-auth-logout] button[type="submit"]').click();
   await expect(page).toHaveURL(/\/Account\/Login$/);
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("taskmate.accessToken"))).toBeNull();
   await page.goto("/Tasks");
   await expect(page).toHaveURL(/\/Account\/Login\?returnUrl=/);
   expect(pageErrors).toEqual([]);
@@ -420,6 +421,7 @@ test("loads notification preferences and persists changes", async ({ page }) => 
   await expect(examPreference).toBeChecked();
   await taskPreference.uncheck();
   await page.locator("#notification-preferences button[type=submit]").click();
+  await expect(page.locator("#toast")).toContainText("Reminder preferences saved.");
   await page.reload();
   await page.locator('[data-view="notifications"]').click();
   await expect(taskPreference).not.toBeChecked();
