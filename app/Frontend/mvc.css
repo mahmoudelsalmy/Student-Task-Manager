@@ -63,3 +63,350 @@
 .mvc-theme-toggle:hover { border-color:var(--primary); color:var(--primary-text); }
 
 .mvc-planner-day-summary { flex:1; font-size:var(--fs-xs); margin:0; }
+
+/* Shared MVC shell and reusable page components. All colours and dimensions
+   reuse the design tokens from tokens.css so light/dark themes stay aligned. */
+.mvc-header {
+  align-items:center;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  display:flex;
+  flex-wrap:wrap;
+  gap:.85rem 1.5rem;
+  justify-content:space-between;
+  padding:.85rem max(1rem,calc((100vw - 1180px)/2));
+}
+.mvc-brand {
+  color:var(--text);
+  flex:none;
+  font-size:var(--fs-xl);
+  font-weight:800;
+  letter-spacing:-.045em;
+}
+.mvc-brand span { color:var(--primary); }
+.mvc-header nav {
+  align-items:center;
+  display:flex;
+  flex-wrap:wrap;
+  gap:.35rem .75rem;
+}
+.mvc-header nav > a,
+.mvc-header nav [data-auth-links] a {
+  border-radius:var(--radius-sm);
+  color:var(--text-2);
+  font-size:var(--fs-sm);
+  font-weight:650;
+  padding:.4rem .48rem;
+  text-decoration:none;
+}
+.mvc-header nav > a:hover,
+.mvc-header nav [data-auth-links] a:hover {
+  background:var(--primary-soft);
+  color:var(--primary-text);
+}
+.mvc-header nav [data-auth-links] { display:flex; gap:.25rem; }
+.mvc-logout-form { display:inline-flex; margin:0; }
+.mvc-nav-logout {
+  background:transparent;
+  border:1px solid var(--border-strong);
+  border-radius:var(--radius-sm);
+  color:var(--text-2);
+  font:650 var(--fs-sm) var(--font-sans);
+  padding:.4rem .6rem;
+}
+.mvc-nav-logout:hover { border-color:var(--primary); color:var(--primary-text); }
+.mvc-main {
+  margin:0 auto;
+  max-width:1180px;
+  min-height:calc(100vh - 76px);
+  padding:2rem 1.25rem 4rem;
+}
+.mvc-page { display:grid; gap:1.15rem; min-width:0; }
+.mvc-page-heading {
+  align-items:flex-end;
+  display:flex;
+  flex-wrap:wrap;
+  gap:.75rem 1.5rem;
+  justify-content:space-between;
+  margin-bottom:.15rem;
+}
+.mvc-page-heading h1,
+.mvc-hero h1 {
+  color:var(--text);
+  font-size:clamp(1.8rem,3vw,2.5rem);
+  letter-spacing:-.045em;
+  line-height:1.12;
+  margin:.25rem 0 .5rem;
+}
+.mvc-page-heading > div > p:last-child,
+.mvc-intro {
+  color:var(--text-3);
+  font-size:var(--fs-md);
+  line-height:1.65;
+  max-width:680px;
+}
+.mvc-eyebrow {
+  color:var(--primary-text);
+  font-size:var(--fs-xs);
+  font-weight:800;
+  letter-spacing:.1em;
+  margin-bottom:.35rem;
+  text-transform:uppercase;
+}
+.mvc-text-link {
+  color:var(--primary-text);
+  font-size:var(--fs-sm);
+  font-weight:700;
+  text-decoration:none;
+}
+.mvc-text-link:hover { text-decoration:underline; text-underline-offset:3px; }
+
+.mvc-hero {
+  background:linear-gradient(135deg,var(--surface),var(--primary-soft));
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:clamp(1.25rem,3vw,2.25rem);
+}
+.mvc-login-note {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  color:var(--text-2);
+  margin-top:1rem;
+  padding:.8rem 1rem;
+}
+.mvc-login-note a { color:var(--primary-text); font-weight:700; }
+.mvc-stats-grid {
+  display:grid;
+  gap:.8rem;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+.mvc-stat-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  box-shadow:var(--shadow-sm);
+  display:grid;
+  gap:.35rem;
+  padding:1rem;
+}
+.mvc-stat-card span { color:var(--text-3); font-size:var(--fs-sm); font-weight:650; }
+.mvc-stat-card strong { color:var(--text); font-size:var(--fs-2xl); letter-spacing:-.04em; }
+.mvc-feature-grid {
+  display:grid;
+  gap:.8rem;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.mvc-feature-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  display:grid;
+  gap:.5rem;
+  min-width:0;
+  padding:1.1rem;
+  text-decoration:none;
+  transition:border-color var(--dur) var(--ease),transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease);
+}
+.mvc-feature-card:hover {
+  border-color:var(--primary);
+  box-shadow:var(--shadow-md);
+  transform:translateY(-2px);
+}
+.mvc-feature-card span { color:var(--primary-text); font-size:var(--fs-xs); font-weight:800; letter-spacing:.06em; }
+.mvc-feature-card h2 { color:var(--text); font-size:var(--fs-lg); }
+.mvc-feature-card p { color:var(--text-3); font-size:var(--fs-sm); line-height:1.55; }
+.mvc-migration-note { color:var(--text-3); font-size:var(--fs-sm); text-align:center; }
+
+.mvc-form-card,
+.mvc-list-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-sm);
+  min-width:0;
+  padding:clamp(.9rem,2.4vw,1.35rem);
+}
+.mvc-form-card h2,
+.mvc-list-heading h2 { color:var(--text); font-size:var(--fs-lg); letter-spacing:-.02em; }
+.mvc-form-grid {
+  display:grid;
+  gap:.85rem;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  margin-top:1rem;
+}
+.mvc-form-grid label,
+.mvc-filter-grid label:not(.mvc-filter-check) {
+  color:var(--text-2);
+  display:grid;
+  font-size:var(--fs-sm);
+  font-weight:650;
+  gap:.4rem;
+  min-width:0;
+}
+.mvc-form-grid input,
+.mvc-form-grid select,
+.mvc-form-grid textarea,
+.mvc-filter-grid input,
+.mvc-filter-grid select,
+.mvc-goal-form input,
+.mvc-goal-form select,
+.mvc-timer-mode-label select {
+  background:var(--surface);
+  border:1px solid var(--border-strong);
+  border-radius:var(--radius-sm);
+  color:var(--text);
+  min-height:40px;
+  min-width:0;
+  padding:.55rem .65rem;
+  width:100%;
+}
+.mvc-form-grid textarea { min-height:82px; resize:vertical; }
+.mvc-form-grid input:focus,
+.mvc-form-grid select:focus,
+.mvc-form-grid textarea:focus,
+.mvc-filter-grid input:focus,
+.mvc-filter-grid select:focus {
+  border-color:var(--primary);
+  outline:2px solid var(--focus-ring);
+  outline-offset:1px;
+}
+.mvc-form-full { grid-column:1/-1; }
+.mvc-form-actions {
+  align-items:center;
+  display:flex;
+  flex-wrap:wrap;
+  gap:.6rem;
+  margin-top:.85rem;
+}
+.mvc-primary-link,
+.mvc-secondary-button,
+.mvc-delete-button {
+  align-items:center;
+  border:1px solid transparent;
+  border-radius:var(--radius-sm);
+  cursor:pointer;
+  display:inline-flex;
+  font:700 var(--fs-sm) var(--font-sans);
+  justify-content:center;
+  min-height:39px;
+  padding:.55rem .85rem;
+  text-decoration:none;
+  transition:background var(--dur) var(--ease),border-color var(--dur) var(--ease),color var(--dur) var(--ease);
+}
+.mvc-primary-link {
+  background:var(--primary);
+  color:var(--primary-contrast);
+}
+.mvc-primary-link:hover { background:var(--primary-hover); }
+.mvc-secondary-button {
+  background:var(--surface);
+  border-color:var(--border-strong);
+  color:var(--text-2);
+}
+.mvc-secondary-button:hover { background:var(--surface-2); border-color:var(--primary); color:var(--primary-text); }
+.mvc-delete-button {
+  background:var(--danger-soft);
+  border-color:transparent;
+  color:var(--danger);
+}
+.mvc-delete-button:hover { border-color:var(--danger); }
+.mvc-primary-link:disabled,
+.mvc-secondary-button:disabled,
+.mvc-delete-button:disabled { cursor:not-allowed; opacity:.55; }
+.mvc-feedback {
+  color:var(--success);
+  font-size:var(--fs-sm);
+  min-height:1.15rem;
+  margin-top:.55rem;
+}
+.mvc-feedback.is-error,
+.mvc-form-card .is-error { color:var(--danger); }
+
+.mvc-list-heading {
+  align-items:center;
+  display:flex;
+  flex-wrap:wrap;
+  gap:.6rem;
+  justify-content:space-between;
+  margin-bottom:1rem;
+}
+.mvc-filter-grid {
+  align-items:end;
+  border-bottom:1px solid var(--border);
+  display:grid;
+  gap:.75rem;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  padding-bottom:1rem;
+}
+.mvc-filter-check {
+  align-items:center;
+  color:var(--text-2);
+  display:flex;
+  font-size:var(--fs-sm);
+  font-weight:600;
+  gap:.5rem;
+  min-height:40px;
+}
+.mvc-filter-check input { accent-color:var(--primary); height:17px; width:17px; }
+.mvc-items { display:grid; gap:.65rem; padding-top:.9rem; }
+.mvc-muted { color:var(--text-3); font-size:var(--fs-sm); line-height:1.55; }
+.mvc-record,
+.mvc-item {
+  align-items:center;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  display:flex;
+  flex-wrap:wrap;
+  gap:.85rem;
+  justify-content:space-between;
+  min-width:0;
+  padding:.9rem 1rem;
+}
+.mvc-record.is-unread { background:var(--primary-soft); border-color:var(--primary); }
+.mvc-record-main,
+.mvc-record-content { display:grid; flex:1 1 240px; gap:.28rem; min-width:0; }
+.mvc-record-main h3,
+.mvc-record-title { color:var(--text); font-size:var(--fs-md); font-weight:750; overflow-wrap:anywhere; }
+.mvc-record-main p,
+.mvc-record-description { color:var(--text-3); font-size:var(--fs-sm); line-height:1.5; overflow-wrap:anywhere; }
+.mvc-record-content time { color:var(--text-3); font-size:var(--fs-xs); }
+.mvc-record-actions { align-items:center; display:flex; flex-wrap:wrap; gap:.45rem; }
+.mvc-course-swatch { border-radius:50%; display:inline-block; height:.65rem; margin-right:.35rem; vertical-align:middle; width:.65rem; }
+.mvc-pagination {
+  align-items:center;
+  border-top:1px solid var(--border);
+  color:var(--text-3);
+  display:flex;
+  flex-wrap:wrap;
+  gap:.75rem;
+  justify-content:space-between;
+  margin-top:.85rem;
+  padding-top:.85rem;
+}
+.mvc-pagination > div { display:flex; gap:.45rem; }
+.mvc-goal-card .mvc-record-actions { justify-content:flex-end; }
+
+@media(max-width:900px) {
+  .mvc-stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .mvc-feature-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .mvc-filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:650px) {
+  .mvc-header { align-items:flex-start; padding:.75rem 1rem; }
+  .mvc-header nav { gap:.2rem .35rem; width:100%; }
+  .mvc-header nav > a,
+  .mvc-header nav [data-auth-links] a { font-size:var(--fs-xs); padding:.35rem .4rem; }
+  .mvc-main { padding:1.15rem .8rem 2.5rem; }
+  .mvc-page-heading { align-items:flex-start; flex-direction:column; }
+  .mvc-stats-grid,
+  .mvc-feature-grid,
+  .mvc-form-grid,
+  .mvc-filter-grid { grid-template-columns:1fr; }
+  .mvc-form-full { grid-column:auto; }
+  .mvc-record,
+  .mvc-item { align-items:flex-start; }
+  .mvc-record-actions { width:100%; }
+  .mvc-pagination { align-items:flex-start; flex-direction:column; }
+}
