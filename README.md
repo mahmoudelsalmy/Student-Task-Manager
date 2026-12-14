@@ -69,7 +69,7 @@ GitHub Actions runs restore, build, JavaScript syntax checks, the .NET suite, an
 
 ## Current limitations
 
-Notifications and reminders, task subtasks/recurrence/attachments, richer dashboard analytics, profile/settings pages, automated backup/restore, and a production deployment smoke test are not implemented. SQLite is intended for local use or a single application instance. No production deployment has been verified.
+Task subtasks/recurrence/attachments, richer dashboard analytics, profile/settings pages, automated backup/restore, and a production deployment smoke test are not implemented. In-app task/exam reminders and the notification inbox are implemented. SQLite is intended for local use or a single application instance. No production deployment has been verified.
 
 ## License
 

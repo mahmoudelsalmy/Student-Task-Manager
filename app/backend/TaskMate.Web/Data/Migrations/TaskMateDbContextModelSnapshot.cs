@@ -133,6 +133,53 @@ namespace TaskMate.Api.Data.Migrations
                     b.HasOne("TaskMate.Api.Domain.User", null).WithMany().HasForeignKey("UserId").OnDelete(DeleteBehavior.Cascade).IsRequired();
                 });
 
+            modelBuilder.Entity("TaskMate.Api.Domain.Notification", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("TEXT");
+                    b.Property<DateTime>("CreatedAtUtc").HasColumnType("TEXT");
+                    b.Property<string>("LinkUrl").IsRequired().HasMaxLength(200).HasColumnType("TEXT");
+                    b.Property<string>("Message").IsRequired().HasMaxLength(500).HasColumnType("TEXT");
+                    b.Property<Guid>("ReminderId").HasColumnType("TEXT");
+                    b.Property<DateTime?>("ReadAtUtc").HasColumnType("TEXT");
+                    b.Property<string>("Title").IsRequired().HasMaxLength(120).HasColumnType("TEXT");
+                    b.Property<Guid>("UserId").HasColumnType("TEXT");
+                    b.HasKey("Id");
+                    b.HasIndex("ReminderId").IsUnique();
+                    b.HasIndex("UserId", "CreatedAtUtc");
+                    b.HasIndex("UserId", "ReadAtUtc");
+                    b.ToTable("Notifications");
+                });
+
+            modelBuilder.Entity("TaskMate.Api.Domain.NotificationPreference", b =>
+                {
+                    b.Property<Guid>("UserId").HasColumnType("TEXT");
+                    b.Property<bool>("ExamRemindersEnabled").HasColumnType("INTEGER");
+                    b.Property<bool>("TaskRemindersEnabled").HasColumnType("INTEGER");
+                    b.Property<DateTime>("UpdatedAtUtc").HasColumnType("TEXT");
+                    b.HasKey("UserId");
+                    b.ToTable("NotificationPreferences");
+                });
+
+            modelBuilder.Entity("TaskMate.Api.Domain.Reminder", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("TEXT");
+                    b.Property<DateTime>("CreatedAtUtc").HasColumnType("TEXT");
+                    b.Property<string>("IdempotencyKey").IsRequired().HasMaxLength(180).HasColumnType("TEXT");
+                    b.Property<string>("Kind").IsRequired().HasMaxLength(32).HasColumnType("TEXT");
+                    b.Property<DateTime?>("ProcessedAtUtc").HasColumnType("TEXT");
+                    b.Property<DateTime>("ScheduledAtUtc").HasColumnType("TEXT");
+                    b.Property<Guid>("SourceId").HasColumnType("TEXT");
+                    b.Property<string>("SourceType").IsRequired().HasMaxLength(16).HasColumnType("TEXT");
+                    b.Property<string>("Status").IsRequired().HasMaxLength(16).HasColumnType("TEXT");
+                    b.Property<DateTime>("TargetAtUtc").HasColumnType("TEXT");
+                    b.Property<Guid>("UserId").HasColumnType("TEXT");
+                    b.HasKey("Id");
+                    b.HasIndex("IdempotencyKey").IsUnique();
+                    b.HasIndex("Status", "ScheduledAtUtc");
+                    b.HasIndex("UserId", "Status");
+                    b.ToTable("Reminders");
+                });
+
             modelBuilder.Entity("TaskMate.Api.Domain.TaskItem", b =>
                 {
                     b.Property<Guid>("Id")
@@ -224,6 +271,22 @@ namespace TaskMate.Api.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("TaskMate.Api.Domain.Notification", b =>
+                {
+                    b.HasOne("TaskMate.Api.Domain.Reminder", null).WithMany().HasForeignKey("ReminderId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.HasOne("TaskMate.Api.Domain.User", null).WithMany().HasForeignKey("UserId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                });
+
+            modelBuilder.Entity("TaskMate.Api.Domain.NotificationPreference", b =>
+                {
+                    b.HasOne("TaskMate.Api.Domain.User", null).WithMany().HasForeignKey("UserId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                });
+
+            modelBuilder.Entity("TaskMate.Api.Domain.Reminder", b =>
+                {
+                    b.HasOne("TaskMate.Api.Domain.User", null).WithMany().HasForeignKey("UserId").OnDelete(DeleteBehavior.Cascade).IsRequired();
                 });
 
             modelBuilder.Entity("TaskMate.Api.Domain.Course", b =>

@@ -60,9 +60,11 @@ builder.Services.AddScoped<ITaskRepository, TaskRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddScoped<IStudySessionService, StudySessionService>();
+builder.Services.AddScoped<IReminderProcessor, ReminderProcessor>();
 builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
 builder.Services.AddSingleton<ITokenService>(new JwtTokenService(jwt));
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddHostedService<ReminderBackgroundService>();
 
 // JWT remains the default scheme for every API [Authorize] endpoint.
 // MVC controllers explicitly select the cookie scheme instead.

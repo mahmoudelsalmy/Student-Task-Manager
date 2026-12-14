@@ -15,6 +15,7 @@ It uses an ASP.NET Core 10 MVC + Web API, EF Core 10, SQLite, JWT bearer authent
 - Weekly study goals with optional course scope and progress calculated from completed sessions.
 - A saved seven-day study planner with editable study blocks linked to optional courses and tasks.
 - User-owned exam scheduling with course, local-time entry, duration, location and notes; assignments continue to use task categories.
+- In-app notification inbox with read/unread state and per-user task/exam reminder preferences; a restart-safe background worker generates idempotent reminders.
 - Dashboard totals for all tasks, completed tasks, deadlines due within seven days, overdue tasks, and completion percentage.
 - Server-side title search, status/category/priority filters, upcoming date filters, and pagination.
 - Responsive dashboard with mobile navigation and `/` as a keyboard shortcut to search.
@@ -109,6 +110,11 @@ All JSON properties use camel case. Task statuses are `ToDo`, `InProgress`, and 
 | `POST` | `/api/study/plan` | Yes | Create a study block, optionally linked to an owned course and task |
 | `PUT` | `/api/study/plan/{id}` | Yes | Update an owned study block |
 | `DELETE` | `/api/study/plan/{id}` | Yes | Delete an owned study block |
+| `GET` | `/api/notifications?limit=50&unreadOnly=false` | Yes | List the signed-in user's notifications and unread count |
+| `GET` | `/api/notifications/preferences` | Yes | Read task and exam reminder preferences (enabled by default) |
+| `PUT` | `/api/notifications/preferences` | Yes | Update task and exam reminder preferences |
+| `POST` | `/api/notifications/{id}/read` | Yes | Mark one owned notification as read |
+| `POST` | `/api/notifications/read-all` | Yes | Mark all owned notifications as read |
 | `GET` | `/api/exams` | Yes | List the signed-in user's exams ordered by date |
 | `POST` | `/api/exams` | Yes | Schedule an exam and optionally link an owned course; timestamps use UTC |
 | `GET` | `/api/exams/{id}` | Yes | Read an owned exam |
@@ -130,6 +136,8 @@ All JSON properties use camel case. Task statuses are `ToDo`, `InProgress`, and 
 Task create and update bodies accept an optional nullable `courseId`. The API only accepts a course owned by the signed-in user; omitting or sending `null` leaves a task unassigned. Deleting a course unlinks its tasks and preserves them.
 
 A study-session request contains `startedAtUtc`, `endedAtUtc`, optional `courseId`, optional `taskId`, and optional `notes`. Sessions must be between 1 and 240 minutes, cannot be in the future, and referenced courses/tasks must belong to the signed-in user. Store and send timestamps as UTC instants.
+
+Task reminders are scheduled 24 hours before the task due date (date-only task deadlines are treated as end-of-day UTC). Exams receive reminders 24 hours and one hour before the scheduled time. Reminder records are persisted with unique idempotency keys, revalidated against the current task/exam before delivery, and converted into in-app notifications by a hosted worker that retries after process restarts. No email or push notification is sent. Disable either reminder category in the Notifications page.
 
 Study-plan blocks are scheduled intentions, not completed sessions. Creating or editing a block never increases study-time summaries; only a validated completed focus session does.
 

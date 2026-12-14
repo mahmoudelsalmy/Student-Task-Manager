@@ -94,3 +94,14 @@ The items above are follow-up implementation evidence and do not change the hist
 - The development checkout fixes the same navigation binding and adds persistent study-planner blocks: UTC scheduling, optional owned task/course links, owner-scoped CRUD, an additive migration, week navigation, and editable blocks in the weekly planner.
 - Planned blocks remain separate from completed study sessions so scheduling work does not count as completed study time.
 - Remaining roadmap work includes notifications/reminders, task subtasks/recurrence/attachments, dashboard analytics/charts, profile/settings, browser-level regression coverage, and a populated-database migration rehearsal. These are not implemented yet.
+
+
+## Notification and reminder implementation (2026-12-14)
+
+- Added user-scoped notification preferences for task and exam reminders. Both categories default to enabled until the user saves preferences.
+- Added persistent reminder records with unique idempotency keys, pending/sent/cancelled state, and indexes for due processing.
+- Added a hosted worker that scans upcoming tasks and exams, revalidates each reminder against the current source record before delivery, and retries on the next cycle after transient failures or process restarts.
+- Task reminders are scheduled 24 hours before the due date (date-only task deadlines use end-of-day UTC); exams receive reminders 24 hours and one hour before their scheduled UTC instant.
+- Added an authenticated notification inbox API, unread count, mark-one-read and mark-all-read operations, and the MVC Notifications page with editable preferences.
+- Added API integration coverage for reminder idempotency, completed-task suppression, exam reminders, preferences, and owner isolation, plus a Playwright browser check for saving preferences.
+- Delivery is in-app only. Email, browser push, per-device time zones and configurable reminder offsets remain future extensions.

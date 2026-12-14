@@ -389,3 +389,21 @@ test("tracks weekly goals and persists focus timer controls and preferences", as
   await expect(page.locator("[data-timer-status]")).toHaveText("Timer reset.");
   expect(pageErrors).toEqual([]);
 });
+
+
+test("loads notification preferences and persists changes", async ({ page }) => {
+  await registerUser(page);
+  await page.goto("/Notifications");
+  await expect(page.getByRole("heading", { name: "Notifications" })).toBeVisible();
+  const taskPreference = page.locator('input[name="taskRemindersEnabled"]');
+  const examPreference = page.locator('input[name="examRemindersEnabled"]');
+  await expect(taskPreference).toBeChecked();
+  await expect(examPreference).toBeChecked();
+  await taskPreference.uncheck();
+  await page.getByRole("button", { name: "Save preferences" }).click();
+  await expect(page.locator("[data-preferences-feedback]")).toHaveText("Reminder preferences saved.");
+  await page.reload();
+  await expect(taskPreference).not.toBeChecked();
+  await expect(examPreference).toBeChecked();
+  await expect(page.locator("[data-unread-count]")).toContainText("0 unread notifications");
+});

@@ -12,6 +12,9 @@ public sealed class TaskMateDbContext(DbContextOptions<TaskMateDbContext> option
     public DbSet<Exam> Exams => Set<Exam>();
     public DbSet<StudyGoal> StudyGoals => Set<StudyGoal>();
     public DbSet<StudyPlanBlock> StudyPlanBlocks => Set<StudyPlanBlock>();
+    public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
+    public DbSet<Reminder> Reminders => Set<Reminder>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -87,6 +90,38 @@ public sealed class TaskMateDbContext(DbContextOptions<TaskMateDbContext> option
             entity.HasOne<User>().WithMany().HasForeignKey(block => block.UserId).OnDelete(DeleteBehavior.Cascade);
             entity.HasOne<Course>().WithMany().HasForeignKey(block => block.CourseId).OnDelete(DeleteBehavior.SetNull);
             entity.HasOne<TaskItem>().WithMany().HasForeignKey(block => block.TaskId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<NotificationPreference>(entity =>
+        {
+            entity.HasKey(item => item.UserId);
+            entity.HasOne<User>().WithMany().HasForeignKey(item => item.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Reminder>(entity =>
+        {
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.SourceType).HasMaxLength(16).IsRequired();
+            entity.Property(item => item.Kind).HasMaxLength(32).IsRequired();
+            entity.Property(item => item.IdempotencyKey).HasMaxLength(180).IsRequired();
+            entity.Property(item => item.Status).HasMaxLength(16).IsRequired();
+            entity.HasIndex(item => item.IdempotencyKey).IsUnique();
+            entity.HasIndex(item => new { item.Status, item.ScheduledAtUtc });
+            entity.HasIndex(item => new { item.UserId, item.Status });
+            entity.HasOne<User>().WithMany().HasForeignKey(item => item.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Notification>(entity =>
+        {
+            entity.HasKey(item => item.Id);
+            entity.Property(item => item.Title).HasMaxLength(120).IsRequired();
+            entity.Property(item => item.Message).HasMaxLength(500).IsRequired();
+            entity.Property(item => item.LinkUrl).HasMaxLength(200).IsRequired();
+            entity.HasIndex(item => item.ReminderId).IsUnique();
+            entity.HasIndex(item => new { item.UserId, item.CreatedAtUtc });
+            entity.HasIndex(item => new { item.UserId, item.ReadAtUtc });
+            entity.HasOne<User>().WithMany().HasForeignKey(item => item.UserId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Reminder>().WithMany().HasForeignKey(item => item.ReminderId).OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<TaskItem>(entity =>
