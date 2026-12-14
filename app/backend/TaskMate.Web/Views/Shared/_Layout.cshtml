@@ -1,0 +1,51 @@
+@{
+    var authReturnUrl = ViewData["ReturnUrl"] as string;
+    var userKey = User.FindFirst("sub")?.Value ?? "";
+}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f7f9" />
+    <title>@ViewData["Title"] - TaskMate</title>
+    <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/tokens.css" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/mvc.css" />
+    <script src="/theme-init.js"></script>
+</head>
+<body data-requires-auth="@((ViewData["RequiresAuth"] as bool?) == true ? "true" : "false")"
+      data-server-authenticated="@((User.Identity?.IsAuthenticated == true) ? "true" : "false")"
+      data-user-key="@userKey">
+    <header class="mvc-header">
+        <a class="mvc-brand" asp-controller="Home" asp-action="Index">TaskMate<span>.</span></a>
+        <nav aria-label="Main navigation">
+            <a asp-controller="Tasks" asp-action="Index">Tasks</a>
+            <a asp-controller="Planning" asp-action="Calendar">Calendar</a>
+            <a asp-controller="Planning" asp-action="Board">Kanban board</a>
+            <a asp-controller="Planning" asp-action="Planner">Study planner</a>
+            <a asp-controller="StudyPage" asp-action="Index">Focus timer</a>
+            <a asp-controller="Courses" asp-action="Index">Courses</a>
+            <a asp-controller="Exams" asp-action="Index">Exams</a>
+            <a asp-controller="Notifications" asp-action="Index">Notifications</a>
+            <a href="/legacy">Full application</a>
+            <button class="mvc-theme-toggle" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+            <span data-auth-links>
+                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@authReturnUrl">Sign in</a>
+                <a asp-controller="Account" asp-action="Register" asp-route-returnUrl="@authReturnUrl">Register</a>
+            </span>
+            <form class="mvc-logout-form" data-auth-logout method="post" asp-controller="Account" asp-action="Logout" hidden>
+                @Html.AntiForgeryToken()
+                <button class="mvc-nav-logout" type="submit">Sign out</button>
+            </form>
+        </nav>
+    </header>
+    <main class="mvc-main">
+        @RenderBody()
+    </main>
+    <script src="/mvc-theme.js" defer></script>
+    <script src="/mvc-auth.js" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

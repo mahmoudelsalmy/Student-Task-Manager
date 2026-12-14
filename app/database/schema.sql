@@ -123,6 +123,49 @@ CREATE INDEX "IX_StudySessions_TaskId" ON "StudySessions" ("TaskId");
 
 CREATE UNIQUE INDEX "IX_Users_NormalizedEmail" ON "Users" ("NormalizedEmail");
 
+CREATE TABLE "NotificationPreferences" (
+    "UserId" TEXT NOT NULL CONSTRAINT "PK_NotificationPreferences" PRIMARY KEY,
+    "TaskRemindersEnabled" INTEGER NOT NULL,
+    "ExamRemindersEnabled" INTEGER NOT NULL,
+    "UpdatedAtUtc" TEXT NOT NULL,
+    CONSTRAINT "FK_NotificationPreferences_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE
+);
+
+CREATE TABLE "Reminders" (
+    "Id" TEXT NOT NULL CONSTRAINT "PK_Reminders" PRIMARY KEY,
+    "UserId" TEXT NOT NULL,
+    "SourceType" TEXT NOT NULL,
+    "SourceId" TEXT NOT NULL,
+    "Kind" TEXT NOT NULL,
+    "TargetAtUtc" TEXT NOT NULL,
+    "ScheduledAtUtc" TEXT NOT NULL,
+    "IdempotencyKey" TEXT NOT NULL,
+    "Status" TEXT NOT NULL,
+    "CreatedAtUtc" TEXT NOT NULL,
+    "ProcessedAtUtc" TEXT NULL,
+    CONSTRAINT "FK_Reminders_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE
+);
+
+CREATE TABLE "Notifications" (
+    "Id" TEXT NOT NULL CONSTRAINT "PK_Notifications" PRIMARY KEY,
+    "UserId" TEXT NOT NULL,
+    "ReminderId" TEXT NOT NULL,
+    "Title" TEXT NOT NULL,
+    "Message" TEXT NOT NULL,
+    "LinkUrl" TEXT NOT NULL,
+    "CreatedAtUtc" TEXT NOT NULL,
+    "ReadAtUtc" TEXT NULL,
+    CONSTRAINT "FK_Notifications_Users_UserId" FOREIGN KEY ("UserId") REFERENCES "Users" ("Id") ON DELETE CASCADE,
+    CONSTRAINT "FK_Notifications_Reminders_ReminderId" FOREIGN KEY ("ReminderId") REFERENCES "Reminders" ("Id") ON DELETE CASCADE
+);
+
+CREATE UNIQUE INDEX "IX_Reminders_IdempotencyKey" ON "Reminders" ("IdempotencyKey");
+CREATE INDEX "IX_Reminders_Status_ScheduledAtUtc" ON "Reminders" ("Status", "ScheduledAtUtc");
+CREATE INDEX "IX_Reminders_UserId_Status" ON "Reminders" ("UserId", "Status");
+CREATE UNIQUE INDEX "IX_Notifications_ReminderId" ON "Notifications" ("ReminderId");
+CREATE INDEX "IX_Notifications_UserId_CreatedAtUtc" ON "Notifications" ("UserId", "CreatedAtUtc");
+CREATE INDEX "IX_Notifications_UserId_ReadAtUtc" ON "Notifications" ("UserId", "ReadAtUtc");
+
 INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
 VALUES ('20261022193024_InitialCreate', '10.0.13');
 
@@ -143,5 +186,8 @@ VALUES ('20261119220000_AddStudyGoals', '10.0.13');
 
 INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
 VALUES ('20261119230000_AddStudyPlanBlocks', '10.0.13');
+
+INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+VALUES ('20261214210000_AddNotificationsAndReminders', '10.0.13');
 
 COMMIT;

@@ -2,7 +2,7 @@ name: TaskMate CI
 
 on:
   push:
-    branches: [main, "docs/taskmate-v2-development-plan"]
+    branches: [main, "docs/taskmate-v2-development-plan", "feature/taskmate-web-mvc"]
     paths:
       - "app/**"
       - ".github/workflows/taskmate-ci.yml"
@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: taskmate-ci-${{ github.ref }}
+  group: 'taskmate-ci-${{ github.workflow }}-${{ github.ref }}'
   cancel-in-progress: true
 
 permissions:
@@ -22,12 +22,13 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup .NET 10
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
 
@@ -37,5 +38,39 @@ jobs:
       - name: Build
         run: dotnet build app/TaskMate.slnx --configuration Release --no-restore
 
-      - name: Test
+      - name: Check frontend JavaScript syntax
+        run: for file in app/Frontend/*.js; do node --check "$file"; done
+
+      - name: Check browser test JavaScript syntax
+        run: node --check app/tests/TaskMate.Browser.Tests/taskmate.e2e.spec.js
+
+      - name: Test .NET suite
         run: dotnet test app/TaskMate.slnx --configuration Release --no-build --logger "console;verbosity=normal"
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install browser test dependencies
+        working-directory: app/tests/TaskMate.Browser.Tests
+        run: npm install --no-audit --no-fund
+
+      - name: Install Playwright Chromium
+        working-directory: app/tests/TaskMate.Browser.Tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser end-to-end tests
+        working-directory: app/tests/TaskMate.Browser.Tests
+        env:
+          CI: "true"
+        run: npm test
+
+      - name: Upload browser test traces on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: taskmate-browser-test-results
+          path: app/tests/TaskMate.Browser.Tests/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

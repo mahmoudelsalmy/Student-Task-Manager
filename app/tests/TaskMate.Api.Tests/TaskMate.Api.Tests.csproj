@@ -16,6 +16,6 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../../backend/TaskMate.Api/TaskMate.Api.csproj" />
+    <ProjectReference Include="../../backend/TaskMate.Web/TaskMate.Web.csproj" />
   </ItemGroup>
 </Project>

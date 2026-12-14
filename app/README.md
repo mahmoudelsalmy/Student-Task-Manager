@@ -2,7 +2,7 @@
 
 TaskMate is a full-stack task manager for students. Register an account, organize assignments, exams, projects, and personal tasks, and keep an eye on what is due soon or overdue.
 
-It uses an ASP.NET Core 10 Web API, EF Core 10, SQLite, JWT bearer authentication, and a responsive HTML/CSS/JavaScript frontend served by the API. No separate frontend server, Node.js, or npm install is needed.
+It uses an ASP.NET Core 10 MVC + Web API, EF Core 10, SQLite, JWT bearer authentication, and a responsive HTML/CSS/JavaScript frontend served by the API. No separate frontend server, Node.js, or npm install is needed.
 
 ## Features
 
@@ -10,11 +10,12 @@ It uses an ASP.NET Core 10 Web API, EF Core 10, SQLite, JWT bearer authenticatio
 - JWT-protected, user-scoped task and course endpoints.
 - Course management with course name, code, instructor, semester, and display color.
 - Create, view, edit, complete, and delete tasks with due dates, priority, status, category, notes, and an optional course link.
-- Monthly deadline calendar, status-based Kanban board, and a seven-day study planner with suggested time based on upcoming exams and assignments.
-- Authenticated study-session creation, recent-session history, and total/weekly/monthly time summaries, with a Pomodoro focus timer and weekly goals in the browser UI. Browser-level tests are not implemented yet.
+- Monthly deadline calendar, status-based Kanban board, and a seven-day study planner with day-by-day suggested minutes based on non-completed task categories.
+- Authenticated study-session creation, recent-session history, and total/weekly/monthly time summaries, with a recoverable Pomodoro focus timer and weekly goals in the MVC UI.
 - Weekly study goals with optional course scope and progress calculated from completed sessions.
 - A saved seven-day study planner with editable study blocks linked to optional courses and tasks.
 - User-owned exam scheduling with course, local-time entry, duration, location and notes; assignments continue to use task categories.
+- In-app notification inbox with read/unread state and per-user task/exam reminder preferences; a restart-safe background worker generates idempotent reminders.
 - Dashboard totals for all tasks, completed tasks, deadlines due within seven days, overdue tasks, and completion percentage.
 - Server-side title search, status/category/priority filters, upcoming date filters, and pagination.
 - Responsive dashboard with mobile navigation and `/` as a keyboard shortcut to search.
@@ -34,11 +35,11 @@ The frontend uses browser APIs and has no JavaScript package dependencies.
 From the repository root:
 
 ```powershell
-dotnet restore backend/TaskMate.Api/TaskMate.Api.csproj
-dotnet run --project backend/TaskMate.Api/TaskMate.Api.csproj
+dotnet restore app/backend/TaskMate.Web/TaskMate.Web.csproj
+dotnet run --project app/backend/TaskMate.Web/TaskMate.Web.csproj
 ```
 
-Or run `scripts/run.ps1` on Windows or `sh scripts/run.sh` on macOS/Linux. The launch profile listens at **http://localhost:5117**. Open the address, create an account, and add your first task. The database is created at `backend/TaskMate.Api/App_Data/taskmate.db` on first startup.
+Or run `app/scripts/run.ps1` on Windows or `sh app/scripts/run.sh` on macOS/Linux. The launch profile listens at **http://localhost:5117**. Open the address, create an account, and add your first task. The database is created at `app/backend/TaskMate.Web/App_Data/taskmate.db` on first startup.
 
 The development JWT signing key in `appsettings.json` is for local use only. Production startup refuses to use it. Set a unique key of at least 32 bytes before starting in Production:
 
@@ -46,7 +47,7 @@ The development JWT signing key in `appsettings.json` is for local use only. Pro
 $env:Authentication__Jwt__SigningKey = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
 $env:ASPNETCORE_ENVIRONMENT = "Production"
 $env:ASPNETCORE_URLS = "http://localhost:8080"
-dotnet run --no-launch-profile --project backend/TaskMate.Api/TaskMate.Api.csproj
+dotnet run --no-launch-profile --project app/backend/TaskMate.Web/TaskMate.Web.csproj
 ```
 
 For bash:
@@ -55,7 +56,7 @@ For bash:
 export Authentication__Jwt__SigningKey="$(openssl rand -base64 48)"
 export ASPNETCORE_ENVIRONMENT=Production
 export ASPNETCORE_URLS=http://localhost:8080
-dotnet run --no-launch-profile --project backend/TaskMate.Api/TaskMate.Api.csproj
+dotnet run --no-launch-profile --project app/backend/TaskMate.Web/TaskMate.Web.csproj
 ```
 
 Set `ConnectionStrings__DefaultConnection` to change the SQLite location. Relative paths resolve from the API content directory. Keep the database on durable storage and back it up before upgrades. SQLite here is intended for local use or a single app instance. Use a server database and its EF provider for horizontally scaled deployments.
@@ -68,21 +69,21 @@ From the `app` directory:
 dotnet test TaskMate.slnx --configuration Release
 ```
 
-The xUnit suite covers password hashing and verification, malformed password hashes, task text normalization, timestamps, authentication, task and course ownership, course validation, optional task-course links including deletion behavior, study-session API behavior, exams, study goals, and saved study-plan ownership and reference validation. Browser behavior does not yet have automated tests. GitHub Actions runs restore, build, and tests for changes under `app/`.
+The xUnit suite covers password hashing and verification, malformed password hashes, task text normalization, timestamps, authentication, task and course ownership, course validation, optional task-course links including deletion behavior, study-session API behavior, exams, study goals, and saved study-plan ownership and reference validation. Playwright browser tests cover the MVC workflows and the retained legacy entry point. Run them from `app/tests/TaskMate.Browser.Tests/` with `npm install`, `npx playwright install chromium`, and `npm test`. GitHub Actions runs restore, build, JavaScript syntax checks, the .NET suite, and the Chromium browser suite for changes under `app/`.
 
 ## Database migrations
 
-The app runs EF Core `Database.Migrate()` on startup. Versioned migrations are in `backend/TaskMate.Api/Data/Migrations/`; `database/schema.sql` describes a fresh database at the latest migration. Back up the database file before upgrading an existing deployment. The automatic startup migrator does not create a backup for you. To manage migrations manually, install EF CLI and run from the repository root:
+The app runs EF Core `Database.Migrate()` on startup. Versioned migrations are in `app/backend/TaskMate.Web/Data/Migrations/`; `app/database/schema.sql` describes a fresh database at the latest migration. Back up the database file before upgrading an existing deployment. The automatic startup migrator does not create a backup for you. To manage migrations manually, install EF CLI and run from the repository root:
 
 ```powershell
 dotnet tool install --global dotnet-ef --version 10.0.13
-dotnet ef database update --project backend/TaskMate.Api/TaskMate.Api.csproj
+dotnet ef database update --project app/backend/TaskMate.Web/TaskMate.Web.csproj
 ```
 
-`database/schema.sql` initializes a fresh SQLite database at the latest migration, for example:
+`app/database/schema.sql` initializes a fresh SQLite database at the latest migration, for example:
 
 ```powershell
-sqlite3 backend/TaskMate.Api/App_Data/taskmate.db ".read database/schema.sql"
+sqlite3 app/backend/TaskMate.Web/App_Data/taskmate.db ".read app/database/schema.sql"
 ```
 
 SQLite does not support EF Core's idempotent migration scripts. Use the app's migrator or `dotnet ef database update` for an existing database.
@@ -109,6 +110,11 @@ All JSON properties use camel case. Task statuses are `ToDo`, `InProgress`, and 
 | `POST` | `/api/study/plan` | Yes | Create a study block, optionally linked to an owned course and task |
 | `PUT` | `/api/study/plan/{id}` | Yes | Update an owned study block |
 | `DELETE` | `/api/study/plan/{id}` | Yes | Delete an owned study block |
+| `GET` | `/api/notifications?limit=50&unreadOnly=false` | Yes | List the signed-in user's notifications and unread count |
+| `GET` | `/api/notifications/preferences` | Yes | Read task and exam reminder preferences (enabled by default) |
+| `PUT` | `/api/notifications/preferences` | Yes | Update task and exam reminder preferences |
+| `POST` | `/api/notifications/{id}/read` | Yes | Mark one owned notification as read |
+| `POST` | `/api/notifications/read-all` | Yes | Mark all owned notifications as read |
 | `GET` | `/api/exams` | Yes | List the signed-in user's exams ordered by date |
 | `POST` | `/api/exams` | Yes | Schedule an exam and optionally link an owned course; timestamps use UTC |
 | `GET` | `/api/exams/{id}` | Yes | Read an owned exam |
@@ -130,6 +136,8 @@ All JSON properties use camel case. Task statuses are `ToDo`, `InProgress`, and 
 Task create and update bodies accept an optional nullable `courseId`. The API only accepts a course owned by the signed-in user; omitting or sending `null` leaves a task unassigned. Deleting a course unlinks its tasks and preserves them.
 
 A study-session request contains `startedAtUtc`, `endedAtUtc`, optional `courseId`, optional `taskId`, and optional `notes`. Sessions must be between 1 and 240 minutes, cannot be in the future, and referenced courses/tasks must belong to the signed-in user. Store and send timestamps as UTC instants.
+
+Task reminders are scheduled 24 hours before the task due date (date-only task deadlines are treated as end-of-day UTC). Exams receive reminders 24 hours and one hour before the scheduled time. Reminder records are persisted with unique idempotency keys, revalidated against the current task/exam before delivery, and converted into in-app notifications by a hosted worker that retries after process restarts. No email or push notification is sent. Disable either reminder category in the Notifications page.
 
 Study-plan blocks are scheduled intentions, not completed sessions. Creating or editing a block never increases study-time summaries; only a validated completed focus session does.
 
@@ -165,6 +173,33 @@ Example task create/update body:
 
 Send the returned token in `Authorization: Bearer <token>` for protected routes. Validation errors use ASP.NET Core Problem Details responses. A task ID that is missing or belongs to another user returns `404`.
 
+
+## MVC authentication
+
+The Razor pages use a separate ASP.NET Core authentication cookie. The cookie is `HttpOnly` and `SameSite=Lax`, and the app requires the `Secure` flag outside Development and Testing. Cookie lifetime matches the JWT access-token lifetime.
+
+- `GET /Account/Login` and `GET /Account/Register` render the MVC forms.
+- `POST /Account/Login` and `POST /Account/Register` validate antiforgery tokens, apply the auth rate limit, and issue the MVC cookie plus a JWT for API calls.
+- `GET /Account/AccessToken` returns the JWT to a browser that has a valid MVC cookie but no tab-scoped token. It requires the MVC cookie.
+- `POST /Account/Logout` validates antiforgery and clears the MVC cookie.
+
+MVC task, course, exam, calendar, planner, and focus pages require the cookie on the server. API controllers continue to require `Authorization: Bearer <token>`; the MVC cookie is not accepted as an API credential. The browser keeps the JWT in `sessionStorage` for same-origin API calls in the current tab, while the protected cookie authorizes MVC page requests.
+
+
+## MVC feature pages
+
+The MVC interface is the primary migration target and uses the existing same-origin API:
+
+- `/` — dashboard task totals and navigation.
+- `/Tasks` — task create/edit/delete, status changes, search, status/category/priority/date filters and pagination. Tasks may be linked to a course.
+- `/Courses` and `/Exams` — create, edit and delete user-owned courses and scheduled exams.
+- `/Planning/Calendar` — monthly task-deadline and exam calendar with links back to edit records.
+- `/Planning/Board` — Kanban columns for To do, In progress and Completed, with persisted status updates.
+- `/Planning/Planner` — seven-day view of task deadlines and persisted study blocks, including create/edit/delete and optional course/task links.
+- `/StudyPage` — recoverable Pomodoro focus timer, completed-session history, weekly/monthly totals and editable weekly study goals.
+
+The original interface remains available at `/legacy` as a compatibility path while the MVC application is the primary workflow. Keep it until a separate parity decision confirms it can be retired.
+
 ## Configuration
 
 | Setting | Default | Notes |
@@ -184,6 +219,7 @@ The frontend keeps the bearer token in `sessionStorage` for the current browser 
 Set a production signing secret and public host name, then start the app:
 
 ```powershell
+Set-Location app
 $env:TASKMATE_JWT_SECRET = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
 $env:TASKMATE_ALLOWED_HOSTS = "tasks.example.com"
 docker compose up --build -d
@@ -194,22 +230,29 @@ The app listens on port 8080 inside the container. Compose publishes host port 8
 ## Project structure
 
 ```text
-TaskMate/
-├── backend/TaskMate.Api/
-│   ├── Contracts/            # Request, response, and query DTOs
-│   ├── Controllers/          # Authentication, dashboard, and task endpoints
-│   ├── Data/                 # EF context, design-time factory, migrations
-│   ├── Domain/               # User/task entities and enums
-│   ├── Repositories/         # SQLite data access
-│   ├── Services/             # Authentication, hashing, JWT, task logic
-│   ├── appsettings.json
-│   └── TaskMate.Api.csproj
-├── Frontend/                 # Responsive browser UI
-├── database/schema.sql       # SQL generated from the initial migration
-├── scripts/                  # Local run helpers
-├── Dockerfile
-├── compose.yaml
-├── TaskMate.slnx
+Student-Task-Manager/
+├── app/
+│   ├── backend/TaskMate.Web/
+│   │   ├── Contracts/        # Request, response, and query DTOs
+│   │   ├── Controllers/
+│   │   │   ├── API/          # JSON API endpoints
+│   │   │   └── MVC/          # Razor page controllers and MVC auth defaults
+│   │   ├── Data/Migrations/  # EF Core context, factory, and migrations
+│   │   ├── Domain/           # Entities and enums
+│   │   ├── Repositories/     # Data access
+│   │   ├── Services/         # Application and authentication services
+│   │   ├── Views/            # Razor views and shared layout
+│   │   ├── Program.cs
+│   │   └── TaskMate.Web.csproj
+│   ├── Frontend/             # Source HTML, CSS, JavaScript, and fonts
+│   ├── database/schema.sql   # SQL for the latest migration
+│   ├── scripts/              # Local run helpers
+│   ├── tests/                # .NET and Playwright tests
+│   ├── Dockerfile
+│   ├── compose.yaml
+│   └── TaskMate.slnx
+├── docs/                     # Project documentation
+├── .github/                  # CI workflows
 └── README.md
 ```
 
