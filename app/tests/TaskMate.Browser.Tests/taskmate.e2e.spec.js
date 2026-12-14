@@ -397,7 +397,7 @@ test("loads notification preferences and persists changes", async ({ page }) => 
   const notificationsCard = page.locator(".mvc-feature-card").filter({ hasText: "Notifications" });
   await expect(notificationsCard).toBeVisible();
   await notificationsCard.click();
-  await expect(page).toHaveURL(/\\/Notifications$/);
+  await expect(page).toHaveURL(/\/Notifications$/);
   await expect(page.getByRole("heading", { name: "Notifications" })).toBeVisible();
   await expect(page.locator(".mvc-header")).toHaveCSS("display", "flex");
   await expect(page.locator(".mvc-page")).toHaveCSS("display", "grid");
