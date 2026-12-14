@@ -74,6 +74,9 @@ public sealed class TaskService(ITaskRepository tasks, TimeProvider timeProvider
     public Task<DashboardResponse> GetDashboardAsync(Guid userId, DateOnly today, CancellationToken cancellationToken) =>
         tasks.GetDashboardAsync(userId, today, cancellationToken);
 
+    public Task<bool> CourseBelongsToUserAsync(Guid userId, Guid courseId, CancellationToken cancellationToken) =>
+        tasks.CourseBelongsToUserAsync(userId, courseId, cancellationToken);
+
     private static string? NormalizeDescription(string? description) =>
         string.IsNullOrWhiteSpace(description) ? null : description.Trim();
 

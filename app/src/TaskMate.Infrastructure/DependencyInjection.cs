@@ -29,6 +29,11 @@ public static class DependencyInjection
             options.UseSqlite(connectionString, sqlite => sqlite.MigrationsAssembly(typeof(TaskMateDbContext).Assembly.FullName)));
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ITaskRepository, TaskRepository>();
+        services.AddScoped<ICourseService, CourseService>();
+        services.AddScoped<IExamService, ExamService>();
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<IStudyGoalService, StudyGoalService>();
+        services.AddScoped<IStudyPlanService, StudyPlanService>();
         services.AddScoped<IStudySessionService, StudySessionService>();
         services.AddScoped<IReminderProcessor, ReminderProcessor>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();

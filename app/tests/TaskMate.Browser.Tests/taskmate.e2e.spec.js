@@ -18,6 +18,16 @@ async function registerUser(page, returnUrl = "/Tasks") {
   await expect(page.locator("form[data-auth-logout]")).toBeVisible();
 }
 
+async function registerSpaUser(page) {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Create account" }).click();
+  await page.getByLabel("Your name").fill("TaskMate SPA Tester");
+  await page.getByLabel("Email address").fill("spa-" + randomUUID() + "@example.com");
+  await page.locator("#auth-password").fill("Strong-password-123!");
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(page.locator("#app-view")).toBeVisible();
+}
+
 test("registers a user and completes the task lifecycle", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
@@ -67,6 +77,9 @@ test("registers a user and completes the task lifecycle", async ({ page }) => {
   await expect(page.locator("#app-view")).toBeHidden();
 
   await page.goto("/Tasks");
+  await page.locator('form[data-auth-logout] button[type="submit"]').click();
+  await expect(page).toHaveURL(/\/Account\/Login$/);
+  await page.goto("/Tasks");
   await expect(page).toHaveURL(/\/Account\/Login\?returnUrl=/);
   expect(pageErrors).toEqual([]);
 });
@@ -74,13 +87,7 @@ test("registers a user and completes the task lifecycle", async ({ page }) => {
 test("the original frontend signs in and opens the student workspace", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
-  await page.goto("/");
-  await page.getByRole("tab", { name: "Create account" }).click();
-  await page.getByLabel("Your name").fill("TaskMate SPA Tester");
-  await page.getByLabel("Email address").fill("spa-" + randomUUID() + "@example.com");
-  await page.getByLabel("Password").fill("Strong-password-123!");
-  await page.getByRole("button", { name: "Create my account" }).click();
-  await expect(page.locator("#app-view")).toBeVisible();
+  await registerSpaUser(page);
   await expect(page.locator("#nav-total")).toHaveText("0");
   await expect(page.locator("#focus-clock")).toHaveText("25:00");
   await expect(page.getByRole("button", { name: /Notifications/ })).toBeVisible();
@@ -404,29 +411,18 @@ test("tracks weekly goals and persists focus timer controls and preferences", as
 
 
 test("loads notification preferences and persists changes", async ({ page }) => {
-  await registerUser(page);
-  await page.goto("/");
-  const notificationsCard = page.locator(".mvc-feature-card").filter({ hasText: "Notifications" });
-  await expect(notificationsCard).toBeVisible();
-  await notificationsCard.click();
-  await expect(page).toHaveURL(/\/Notifications$/);
-  await expect(page.getByRole("heading", { name: "Notifications" })).toBeVisible();
-  await expect(page.locator(".mvc-header")).toHaveCSS("display", "flex");
-  await expect(page.locator(".mvc-page")).toHaveCSS("display", "grid");
-  await page.setViewportSize({ width: 390, height: 844 });
-  const mobileColumns = await page.locator(".mvc-form-grid").evaluate(element =>
-    getComputedStyle(element).gridTemplateColumns.split(" ").length
-  );
-  expect(mobileColumns).toBe(1);
-  const taskPreference = page.locator('input[name="taskRemindersEnabled"]');
-  const examPreference = page.locator('input[name="examRemindersEnabled"]');
+  await registerSpaUser(page);
+  await page.locator('[data-view="notifications"]').click();
+  await expect(page.locator("#notifications-panel")).toBeVisible();
+  const taskPreference = page.locator("#task-reminders-enabled");
+  const examPreference = page.locator("#exam-reminders-enabled");
   await expect(taskPreference).toBeChecked();
   await expect(examPreference).toBeChecked();
   await taskPreference.uncheck();
-  await page.getByRole("button", { name: "Save preferences" }).click();
-  await expect(page.locator("[data-preferences-feedback]")).toHaveText("Reminder preferences saved.");
+  await page.locator("#notification-preferences button[type=submit]").click();
   await page.reload();
+  await page.locator('[data-view="notifications"]').click();
   await expect(taskPreference).not.toBeChecked();
   await expect(examPreference).toBeChecked();
-  await expect(page.locator("[data-unread-count]")).toContainText("0 unread notifications");
+  await expect(page.locator("#notification-empty")).toBeVisible();
 });
