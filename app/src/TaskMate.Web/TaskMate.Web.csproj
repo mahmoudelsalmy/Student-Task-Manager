@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>TaskMate.Web</RootNamespace>
+    <AssemblyName>TaskMate.Web</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="../../Frontend/**/*">
+      <Link>wwwroot/%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../TaskMate.Core/TaskMate.Core.csproj" />
+    <ProjectReference Include="../TaskMate.Application/TaskMate.Application.csproj" />
+    <ProjectReference Include="../TaskMate.Infrastructure/TaskMate.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

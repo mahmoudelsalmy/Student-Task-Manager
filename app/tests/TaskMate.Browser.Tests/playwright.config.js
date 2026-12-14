@@ -25,7 +25,7 @@ export default defineConfig({
     screenshot: "only-on-failure"
   },
   webServer: {
-    command: "dotnet run --project ../../backend/TaskMate.Web/TaskMate.Web.csproj --configuration Release --no-build --no-launch-profile --urls http://127.0.0.1:5055",
+    command: "dotnet run --project ../../src/TaskMate.Web/TaskMate.Web.csproj --configuration Release --no-build --no-launch-profile --urls http://127.0.0.1:5055",
     url: baseURL + "/api/health",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

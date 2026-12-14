@@ -23,7 +23,8 @@ test("registers a user and completes the task lifecycle", async ({ page }) => {
   page.on("pageerror", error => pageErrors.push(error.message));
 
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Your semester, organised." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Good to see you." })).toBeVisible();
+  await expect(page.locator("#auth-view")).toBeVisible();
   await registerUser(page);
 
   const taskTitle = "Browser test task " + randomUUID();
@@ -62,16 +63,27 @@ test("registers a user and completes the task lifecycle", async ({ page }) => {
 
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.locator("body")).toHaveAttribute("data-server-authenticated", "true");
-  await expect(page.locator('form[data-auth-logout]')).toBeVisible();
-
-  await page.locator('form[data-auth-logout] button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/Account\/Login$/);
-  await expect(page.getByRole("heading", { name: "Good to see you." })).toBeVisible();
-  expect(await page.evaluate(() => sessionStorage.getItem("taskmate.accessToken"))).toBeNull();
+  await expect(page.locator("#auth-view")).toBeVisible();
+  await expect(page.locator("#app-view")).toBeHidden();
 
   await page.goto("/Tasks");
   await expect(page).toHaveURL(/\/Account\/Login\?returnUrl=/);
+  expect(pageErrors).toEqual([]);
+});
+
+test("the original frontend signs in and opens the student workspace", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Create account" }).click();
+  await page.getByLabel("Your name").fill("TaskMate SPA Tester");
+  await page.getByLabel("Email address").fill("spa-" + randomUUID() + "@example.com");
+  await page.getByLabel("Password").fill("Strong-password-123!");
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(page.locator("#app-view")).toBeVisible();
+  await expect(page.locator("#nav-total")).toHaveText("0");
+  await expect(page.locator("#focus-clock")).toHaveText("25:00");
+  await expect(page.getByRole("button", { name: /Notifications/ })).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
 

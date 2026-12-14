@@ -1,12 +1,9 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-COPY backend/TaskMate.Web/TaskMate.Web.csproj backend/TaskMate.Web/
-COPY Frontend/ Frontend/
-RUN dotnet restore backend/TaskMate.Web/TaskMate.Web.csproj
-
 COPY . .
-RUN dotnet publish backend/TaskMate.Web/TaskMate.Web.csproj \
+RUN dotnet restore TaskMate.slnx
+RUN dotnet publish src/TaskMate.Web/TaskMate.Web.csproj \
     --configuration Release \
     --output /out \
     --no-restore

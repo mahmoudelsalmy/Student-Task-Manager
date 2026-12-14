@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/tokens.css">
   <link rel="stylesheet" href="/styles.css">
   <script src="/theme-init.js"></script>
-  <script src="/app.js" defer></script>
+  <script src="/app.js?v=20261215.1" defer></script>
 </head>
 <body>
   <!-- Icon sprite: one source of truth for every icon in the app. -->
@@ -131,6 +131,7 @@
         <div class="nav-group" role="group" aria-labelledby="nav-h-focus">
           <div class="nav-heading" id="nav-h-focus">Focus</div>
           <button class="nav-link" type="button" data-view="study"><svg class="icon" aria-hidden="true"><use href="#i-timer"/></svg><span class="nav-label">Focus timer</span></button>
+          <button class="nav-link" type="button" data-view="notifications"><svg class="icon" aria-hidden="true"><use href="#i-upcoming"/></svg><span class="nav-label">Notifications</span><span id="nav-unread" class="nav-count">0</span></button>
         </div>
       </nav>
 
@@ -212,6 +213,17 @@
             </section>
             <section class="study-history" aria-labelledby="history-heading"><h3 id="history-heading">Recent sessions</h3><div id="study-history-list" class="study-history-list"></div></section>
           </div>
+        </section>
+
+        <section id="notifications-panel" class="panel hidden" aria-labelledby="notifications-heading">
+          <div class="panel-heading"><div><h2 id="notifications-heading">Notifications <span id="notification-unread" class="heading-count">0 unread</span></h2><p>Task and exam reminders for your workspace.</p></div><button id="notifications-read-all" class="button button-outline button-small" type="button">Mark all as read</button></div>
+          <form id="notification-preferences" class="goal-form notification-preferences">
+            <label><input id="task-reminders-enabled" type="checkbox"> Task reminders</label>
+            <label><input id="exam-reminders-enabled" type="checkbox"> Exam reminders</label>
+            <button class="button button-outline button-small" type="submit">Save preferences</button>
+          </form>
+          <div id="notification-list" class="notification-list" aria-live="polite"></div>
+          <p id="notification-empty" class="empty-state hidden">You’re all caught up.</p>
         </section>
 
         <section class="tasks-panel panel" aria-labelledby="tasks-heading">
