@@ -71,6 +71,7 @@ test("registers a user and completes the task lifecycle", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(themeToggle).toHaveText("Light mode");
 
+  await page.evaluate(() => sessionStorage.removeItem("taskmate.accessToken"));
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("#auth-view")).toBeVisible();
