@@ -55,7 +55,7 @@ For bash:
 export Authentication__Jwt__SigningKey="$(openssl rand -base64 48)"
 export ASPNETCORE_ENVIRONMENT=Production
 export ASPNETCORE_URLS=http://localhost:8080
-dotnet run --no-launch-profile --project backend/TaskMate.Web/TaskMate.Web.csproj
+dotnet run --no-launch-profile --project app/backend/TaskMate.Web/TaskMate.Web.csproj
 ```
 
 Set `ConnectionStrings__DefaultConnection` to change the SQLite location. Relative paths resolve from the API content directory. Keep the database on durable storage and back it up before upgrades. SQLite here is intended for local use or a single app instance. Use a server database and its EF provider for horizontally scaled deployments.
@@ -76,10 +76,10 @@ The app runs EF Core `Database.Migrate()` on startup. Versioned migrations are i
 
 ```powershell
 dotnet tool install --global dotnet-ef --version 10.0.13
-dotnet ef database update --project backend/TaskMate.Web/TaskMate.Web.csproj
+dotnet ef database update --project app/backend/TaskMate.Web/TaskMate.Web.csproj
 ```
 
-`database/schema.sql` initializes a fresh SQLite database at the latest migration, for example:
+`app/database/schema.sql` initializes a fresh SQLite database at the latest migration, for example:
 
 ```powershell
 sqlite3 app/backend/TaskMate.Web/App_Data/taskmate.db ".read app/database/schema.sql"
