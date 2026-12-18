@@ -69,7 +69,7 @@ From the `app` directory:
 dotnet test TaskMate.slnx --configuration Release
 ```
 
-The xUnit suite covers password hashing and verification, malformed password hashes, task text normalization, timestamps, authentication, task and course ownership, course validation, optional task-course links including deletion behavior, study-session API behavior, exams, study goals, and saved study-plan ownership and reference validation. Playwright browser tests cover the original Full Application workflows. Run them from `app/tests/TaskMate.Browser.Tests/` with `npm install`, `npx playwright install chromium`, and `npm test`. GitHub Actions runs restore, build, JavaScript syntax checks, the .NET suite, and the Chromium browser suite for changes under `app/`.
+The xUnit suite covers password hashing and verification, malformed password hashes, task text normalization, timestamps, authentication, task and course ownership, course validation, optional task-course links including deletion behavior, study-session API behavior, exams, study goals, and saved study-plan ownership and reference validation. Playwright browser tests cover the original Full Application workflows. Run them from `app/tests/TaskMate.Browser.Tests/` with `npm install`, `npx playwright install chromium firefox webkit`, and `npm test`. GitHub Actions runs restore, build, JavaScript syntax checks, the .NET suite, and the Chromium, Firefox, and WebKit browser suites for application, documentation, and evidence changes.
 
 ## Database migrations
 
