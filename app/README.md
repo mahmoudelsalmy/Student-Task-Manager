@@ -186,9 +186,9 @@ The Razor pages use a separate ASP.NET Core authentication cookie. The cookie is
 MVC task, course, exam, calendar, planner, and focus pages require the cookie on the server. API controllers continue to require `Authorization: Bearer <token>`; the MVC cookie is not accepted as an API credential. The browser keeps the JWT in `sessionStorage` for same-origin API calls in the current tab, while the protected cookie authorizes MVC page requests.
 
 
-## MVC feature pages
+## Supporting MVC feature pages
 
-The MVC interface is the primary migration target and uses the existing same-origin API:
+These server-rendered routes use the same-origin API and remain available as supporting routes; the original Full Application SPA at `/` remains the primary user experience:
 
 - `/` — dashboard task totals and navigation.
 - `/Tasks` — task create/edit/delete, status changes, search, status/category/priority/date filters and pagination. Tasks may be linked to a course.
