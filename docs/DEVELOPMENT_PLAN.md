@@ -1,9 +1,9 @@
 # Project Rules, Milestones, and Evidence Checklist
 
-Follow official course announcements for exact dates and any updates. The instructor has approved the Education / Academic Productivity domain (team confirmation); attach the written approval or reference before final submission.
+Follow official course announcements for exact dates and any updates. The project owner confirmed instructor approval for the Education / Academic Productivity domain on 2026-12-18; attach the written approval or reference before final submission.
 
 ## M0 — Approved scope and setup
-- [x] Instructor approval confirmed by team (written reference still to attach).
+- [x] Instructor approval confirmed by project owner on 2026-12-18 (written reference still to attach).
 - [ ] Add confirmed team roster and individual contributions in `docs/REPORT.md`.
 - [x] Repository and one-page scope established.
 - [x] J1, J2, and J3 defined.
@@ -65,4 +65,4 @@ Use the reproducible record templates:
 - [Manual accessibility review](../evidence/ui/accessibility-review-template.md)
 - [Manual security checks](../evidence/security/manual-security-template.md)
 
-The final release gate is maintained in [Final Submission Checklist](FINAL_SUBMISSION_CHECKLIST.md). Do not create a final tag while any blocking team-owned item remains open.
+The manual execution steps are in [Manual Test Runbook](MANUAL_TEST_RUNBOOK.md). The final release gate is maintained in [Final Submission Checklist](FINAL_SUBMISSION_CHECKLIST.md). Do not create a final tag while any blocking team-owned item remains open.
