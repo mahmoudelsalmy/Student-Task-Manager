@@ -198,7 +198,7 @@ The MVC interface is the primary migration target and uses the existing same-ori
 - `/Planning/Planner` — seven-day view of task deadlines and persisted study blocks, including create/edit/delete and optional course/task links.
 - `/StudyPage` — recoverable Pomodoro focus timer, completed-session history, weekly/monthly totals and editable weekly study goals.
 
-The original interface remains available at `/legacy` as a compatibility path while the MVC application is the primary workflow. Keep it until a separate parity decision confirms it can be retired.
+The original Full Application SPA (`app/Frontend/index.html` + `app.js`) is the primary user interface at `/`. `/legacy` serves the same SPA as a compatibility alias. Razor MVC routes remain available for supporting/server-rendered workflows, but must not replace the root experience or introduce a separate landing page.
 
 ## Configuration
 
