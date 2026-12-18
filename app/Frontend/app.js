@@ -644,12 +644,16 @@ async function deleteExam(exam){if(!await confirmAction({title:"Delete exam?",me
   }
 
   function bindEvents() {
-    $(".skip-link").addEventListener("click", event => {
+    const followSkipLink = event => {
       const target = document.querySelector(event.currentTarget.getAttribute("href"));
       if (!target) return;
       event.preventDefault();
-      target.focus();
+      target.focus({ preventScroll: true });
       target.scrollIntoView({ block: "start" });
+    };
+    $(".skip-link").addEventListener("click", followSkipLink);
+    $(".skip-link").addEventListener("keydown", event => {
+      if (event.key === "Enter") followSkipLink(event);
     });
     $("#login-tab").addEventListener("click", () => setAuthMode("login"));
     $("#register-tab").addEventListener("click", () => setAuthMode("register"));
