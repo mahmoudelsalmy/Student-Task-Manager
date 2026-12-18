@@ -1,7 +1,5 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
@@ -12,7 +10,6 @@ using System.Threading.RateLimiting;
 using TaskMate.Api.Data;
 using TaskMate.Api.Repositories;
 using TaskMate.Api.Services;
-using TaskMate.Web.Controllers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,7 +45,7 @@ if (!string.IsNullOrWhiteSpace(sqlite.DataSource) && sqlite.DataSource != ":memo
     connectionString = sqlite.ToString();
 }
 
-builder.Services.AddControllersWithViews().AddJsonOptions(options =>
+builder.Services.AddControllers().AddJsonOptions(options =>
 {
     options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
@@ -66,8 +63,7 @@ builder.Services.AddSingleton<ITokenService>(new JwtTokenService(jwt));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddHostedService<ReminderBackgroundService>();
 
-// JWT remains the default scheme for every API [Authorize] endpoint.
-// MVC controllers explicitly select the cookie scheme instead.
+// JWT bearer authentication protects the Full Application API.
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -84,23 +80,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ClockSkew = TimeSpan.FromSeconds(30),
             NameClaimType = "name",
             RoleClaimType = "role"
-        };
-    })
-    .AddCookie(MvcAuthDefaults.CookieScheme, options =>
-    {
-        options.Cookie.Name = ".AspNetCore.TaskMate.MvcAuth";
-        options.Cookie.HttpOnly = true;
-        options.Cookie.SameSite = SameSiteMode.Lax;
-        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing")
-            ? CookieSecurePolicy.SameAsRequest
-            : CookieSecurePolicy.Always;
-        options.Cookie.Path = "/";
-        options.Cookie.IsEssential = true;
-        options.LoginPath = "/Account/Login";
-        options.ReturnUrlParameter = "returnUrl";
-        options.ExpireTimeSpan = TimeSpan.FromMinutes(jwt.AccessTokenMinutes);
-        options.SlidingExpiration = false;
-    });
+        };    });
 builder.Services.AddAuthorization();
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
@@ -164,19 +144,13 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-// Serve the Full Application SPA as the primary entry point at '/'.
-// '/legacy' remains mapped to the same SPA entry point for link compatibility.
+// Serve the original Full Application SPA directly at '/'.
 var publishedSpaIndexPath = Path.Combine(app.Environment.WebRootPath, "index.html");
 var sourceSpaIndexPath = Path.Combine(sourceFrontendPath, "index.html");
 var spaIndexPath = File.Exists(publishedSpaIndexPath)
     ? publishedSpaIndexPath
     : sourceSpaIndexPath;
 app.MapGet("/", () => Results.File(spaIndexPath, "text/html"));
-app.MapGet("/legacy", () => Results.File(spaIndexPath, "text/html"));
-
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok", service = "TaskMate API" }))
     .AllowAnonymous();
