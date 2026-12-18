@@ -16,7 +16,7 @@ The application is hosted by **ASP.NET Core 10 Web API** and serves the **origin
 - Original HTML/CSS/vanilla JavaScript SPA
 - JWT bearer authentication; PBKDF2 password hashing
 - Server-side validation, user-scoped queries, authentication rate limiting, CSP and security response headers
-- xUnit API/unit tests, Playwright Chromium browser tests, GitHub Actions CI
+- xUnit API/unit tests, Playwright Chromium, Firefox, and WebKit browser tests, GitHub Actions CI
 
 ## Run locally
 
@@ -42,11 +42,11 @@ Browser tests:
 ```powershell
 cd app/tests/TaskMate.Browser.Tests
 npm install
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 npm test
 ```
 
-GitHub Actions runs restore, Release build, JavaScript syntax checks, the .NET test suite, and Chromium end-to-end tests.
+GitHub Actions runs restore, Release build, JavaScript syntax checks, the .NET test suite, and Chromium, Firefox, and WebKit end-to-end tests.
 
 ## Repository map
 
