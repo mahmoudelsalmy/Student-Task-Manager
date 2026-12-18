@@ -1,92 +1,67 @@
-# TaskMate
+# TaskMate — Student Academic Task Manager
 
-TaskMate is a student productivity application for managing academic tasks, courses, exams, deadlines, and study time.
+TaskMate is a ServiceHub web application in the **Education / Academic Productivity** domain. It helps university students manage academic tasks, courses, exams, study sessions, study plans, and reminders.
 
-The application is hosted by **ASP.NET Core 10 Web API** and serves the **Full Application SPA** (`app/Frontend/index.html`, `app/Frontend/app.js`, `app/Frontend/styles.css`) directly at `/`.
+The application is hosted by **ASP.NET Core 10 Web API** and serves the **original Full Application SPA** directly at `/`. This is the only browser interface; there is no alternate MVC/Razor interface.
 
-## Features
+## Required user journeys
 
-- Account registration and sign-in with JWT bearer authentication for API requests.
-- User-scoped task management with create, edit, delete, status updates, title search, filters, and pagination.
-- Course management and optional task-course relationships.
-- Exam scheduling with course, date/time, duration, location, and notes.
-- Dashboard totals for tasks, completion, upcoming deadlines, and overdue work.
-- Monthly calendar combining task deadlines and exams.
-- Kanban board with persisted task status updates.
-- Seven-day study planner with deadlines, suggested study minutes, and saved study blocks linked to courses or tasks.
-- Pomodoro focus timer, completed-session history, weekly/monthly study totals, and editable weekly study goals.
-- Light/dark theme preference, responsive layouts, .
+- **J1 — Browse/discover:** Sign in, search and filter tasks, and browse only the current user's records (`GET /api/tasks`).
+- **J2 — Create/submit:** Submit the labeled task form; the API validates the request and course ownership, persists the record in SQLite, returns `201 Created`, and the SPA renders the saved task.
+- **J3 — Review/update:** Read, edit, change status, or delete a task. The API enforces owner authorization and returns controlled status codes.
 
-## Technology
+## Technology and security
 
-- .NET 10 / ASP.NET Core MVC and Web API
-- Entity Framework Core 10 with SQLite
-- JWT bearer authentication
-- HTML, CSS, and vanilla JavaScript
-- xUnit integration tests and Playwright browser end-to-end tests
-
-## User journeys (J1–J3)
-
-- **J1 — Browse or discover:** Authenticated students use the main workspace on `/` (`#task-list`), press `/` to focus `#task-search`, and filter by status, category, or priority (`GET /api/tasks`). Only records owned by the signed-in user are returned.
-- **J2 — Create or submit:** Students click **New task** (`#add-task-top`), fill the labeled `#task-form`, and submit (`POST /api/tasks`). The server validates required fields, enum values, and optional `courseId` ownership before persisting to SQLite (`201 Created`) and updating the UI.
-- **J3 — Review or update:** Task owners edit, delete, or progress a task's status directly in the task list or in the **Kanban board** (`data-view="kanban"`) (`GET`/`PUT`/`DELETE /api/tasks/{id}`). Cross-user access is blocked (`404 Not Found`).
+- .NET 10 / ASP.NET Core Web API; EF Core 10; SQLite
+- Original HTML/CSS/vanilla JavaScript SPA
+- JWT bearer authentication; PBKDF2 password hashing
+- Server-side validation, user-scoped queries, authentication rate limiting, CSP and security response headers
+- xUnit API/unit tests, Playwright Chromium browser tests, GitHub Actions CI
 
 ## Run locally
 
-Requirements: .NET SDK 10.0 or later.
+Prerequisite: .NET SDK 10.0 or later.
 
-From `app/`:
+From the repository root:
 
 ```powershell
-dotnet restore TaskMate.slnx
-dotnet run --project backend/TaskMate.Web/TaskMate.Web.csproj
+dotnet restore app/TaskMate.slnx
+dotnet run --project app/backend/TaskMate.Web/TaskMate.Web.csproj
 ```
 
-The default launch profile listens at `http://localhost:5117`. The application applies EF Core migrations on startup and creates its SQLite database under `backend/TaskMate.Web/App_Data/`.
-
-Production requires a unique JWT signing key of at least 32 bytes and an explicit `AllowedHosts` value. Configure secrets through environment variables; never commit production secrets. See [app/README.md](app/README.md) for configuration, API routes, migrations, backups, and Docker deployment.
+Open the URL printed by ASP.NET Core (the default launch profile uses `http://localhost:5117`). The application applies EF Core migrations at startup and stores the SQLite database under `app/backend/TaskMate.Web/App_Data/`.
 
 ## Test
 
-From `app/`, run the .NET unit and integration suite:
-
 ```powershell
-dotnet test TaskMate.slnx --configuration Release
+dotnet test app/TaskMate.slnx --configuration Release
 ```
 
-Run the Playwright suite from `app/tests/TaskMate.Browser.Tests/`:
+Browser tests:
 
 ```powershell
+cd app/tests/TaskMate.Browser.Tests
 npm install
 npx playwright install chromium
 npm test
 ```
 
-GitHub Actions runs restore, build, JavaScript syntax checks, the .NET suite, and Chromium browser tests. Browser coverage includes registration/logout, task/course/exam workflows, calendar filtering, Kanban updates, linked study blocks, weekly goals, focus timer persistence, SPA root routing and API availability.
+GitHub Actions runs restore, Release build, JavaScript syntax checks, the .NET test suite, and Chromium end-to-end tests.
 
 ## Repository map
 
-- `app/backend/TaskMate.Web/` — ASP.NET Core API host and controllers, contracts, data model, services, repositories, and migrations.
-- `app/Frontend/` — the single Full Application SPA served at `/`.
-- `app/tests/TaskMate.Api.Tests/` — xUnit unit and API integration tests.
-- `app/tests/TaskMate.Browser.Tests/` — Playwright end-to-end tests.
-- `app/database/schema.sql` — SQL for a fresh SQLite database at the latest migration.
-- `app/database/seed.sql` — Reproducible synthetic sample data (`demo.student@example.edu` / `DemoStudent!2026`).
-- `docs/` — [Project Scope](docs/PROJECT_SCOPE.md), [Interaction & State Plan](docs/INTERACTION_STATE_PLAN.md), [Project Report](docs/REPORT.md), [Presentation & Demo Script](docs/PRESENTATION.md), [Audit & Roadmap](docs/AUDIT_AND_ROADMAP.md), and [Development Plan](docs/DEVELOPMENT_PLAN.md).
-- `evidence/` — Organized verification evidence: [UI](evidence/ui/README.md), [HTTP](evidence/http/README.md), [Validation](evidence/validation/README.md), [Quality](evidence/quality/README.md), and [Security](evidence/security/README.md).
+- `app/Frontend/` — the only browser SPA, served at `/`.
+- `app/backend/TaskMate.Web/` — API controllers, contracts, domain, services, repositories, and EF migrations.
+- `app/tests/TaskMate.Api.Tests/` — xUnit unit and integration tests.
+- `app/tests/TaskMate.Browser.Tests/` — Playwright E2E tests.
+- `app/database/schema.sql`, `seed.sql` — fresh schema and synthetic sample data.
+- `docs/` — scope, interaction/state plan, report, development checklist, and demo script.
+- `evidence/` — UI, HTTP, validation, quality, and security evidence folders.
 
-## Reproducible sample data
+## Submission status
 
-After the database is created (or initialized with `app/database/schema.sql`), load synthetic sample records with:
-
-```powershell
-sqlite3 app/backend/TaskMate.Web/App_Data/taskmate.db ".read app/database/seed.sql"
-```
+The team confirms that the instructor approved the Education / Academic Productivity domain. The written approval reference, team roster, individual contributions, fresh-checkout local rehearsal, manual accessibility review, and redacted evidence artifacts must be attached before the final tag. See [Development Plan](docs/DEVELOPMENT_PLAN.md) and [Project Report](docs/REPORT.md).
 
 ## Current limitations
 
-Task subtasks/recurrence/attachments, richer dashboard analytics, profile/settings pages, automated backup/restore, and a production deployment smoke test are not implemented. In-app task/exam reminders and the notification inbox are implemented. SQLite is intended for local use or a single application instance. No production deployment has been verified.
-
-## License
-
-No license has been selected for this repository yet.
+SQLite is intended for local or single-instance use. Automated backup/restore, production deployment verification, task attachments/recurrence, and richer analytics are outside the current implementation scope.
