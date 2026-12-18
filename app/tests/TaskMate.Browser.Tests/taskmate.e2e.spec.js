@@ -1,5 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { mkdir } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
+
+await mkdir("test-results/evidence", { recursive: true });
 
 async function registerInSpa(page) {
   await page.goto("/");
@@ -32,6 +35,7 @@ test("registers on the Full Application SPA and completes J1, J2, J3 task lifecy
   await page.locator("#task-save").click();
 
   await expect(page.locator("#task-list")).toContainText(taskTitle);
+  await page.screenshot({ path: "test-results/evidence/j2-create-task.png", fullPage: true });
 
   // Create a second task to test J1 search & filter
   await page.locator("#add-task-top").click();
@@ -46,6 +50,7 @@ test("registers on the Full Application SPA and completes J1, J2, J3 task lifecy
   await page.locator("#task-search").fill(taskTitle);
   await expect(page.locator("#task-list")).toContainText(taskTitle);
   await expect(page.locator("#task-list")).not.toContainText(secondTitle);
+  await page.screenshot({ path: "test-results/evidence/j1-search-filter.png", fullPage: true });
 
   await page.locator("#clear-filters").click();
   await expect(page.locator("#task-list")).toContainText(secondTitle);
@@ -59,6 +64,7 @@ test("registers on the Full Application SPA and completes J1, J2, J3 task lifecy
 
   const updatedRow = page.locator("#task-list > *").filter({ hasText: updatedTitle });
   await expect(updatedRow).toBeVisible();
+  await page.screenshot({ path: "test-results/evidence/j3-update-task.png", fullPage: true });
 
   await updatedRow.getByRole("button", { name: /Delete/i }).click();
   await expect(page.locator("#confirm-dialog")).toBeVisible();
@@ -104,6 +110,7 @@ test("supports responsive narrow (375px) and wide (1280px) layouts without horiz
   await registerInSpa(page);
 
   await page.setViewportSize({ width: 375, height: 812 });
+  await page.screenshot({ path: "test-results/evidence/mobile-375px.png", fullPage: true });
   const narrowOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(narrowOverflow).toBe(false);
 
