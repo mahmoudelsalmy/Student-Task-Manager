@@ -1,0 +1,17 @@
+  <dialog id="task-dialog" class="dialog" aria-labelledby="dialog-title">
+    <form id="task-form" method="dialog">
+      <div class="dialog-heading"><div><h2 id="dialog-title">Add a task</h2><p>Give it a name; everything else is optional.</p></div><button id="dialog-close" class="icon-button" type="button" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <input id="task-id" type="hidden">
+      <div class="field"><label for="task-title">Task name <span class="required-star" aria-hidden="true">*</span></label><input id="task-title" name="title" required maxlength="120" placeholder="e.g. Read chapter 4 for biology"></div>
+      <div class="field"><label for="task-description">Notes <span class="optional-label">Optional</span></label><textarea id="task-description" name="description" rows="3" maxlength="5000" placeholder="Add details or reminders"></textarea></div>
+      <div class="form-grid">
+        <div class="field"><label for="task-due">Due date</label><input id="task-due" name="dueDate" type="date"></div>
+        <div class="field"><label for="task-category">Category</label><select id="task-category" name="category"><option value="Assignment">Assignment</option><option value="Exam">Exam</option><option value="Project">Project</option><option value="Personal">Personal</option></select></div>
+        <div class="field"><label for="task-course">Course <span class="optional-label">Optional</span></label><select id="task-course" name="courseId"><option value="">No course</option></select></div>
+        <div class="field"><label for="task-priority">Priority</label><select id="task-priority" name="priority"><option value="Low">Low</option><option value="Medium" selected>Medium</option><option value="High">High</option></select></div>
+        <div class="field"><label for="task-status">Status</label><select id="task-status" name="status"><option value="ToDo">To do</option><option value="InProgress">In progress</option><option value="Completed">Completed</option></select></div>
+      </div>
+      <div id="task-form-message" class="form-message" role="alert" hidden></div>
+      <div class="dialog-actions"><button id="dialog-cancel" class="button button-quiet" type="button">Cancel</button><button id="task-save" class="button button-primary" type="submit">Save task <span aria-hidden="true">→</span></button></div>
+    </form>
+  </dialog>
