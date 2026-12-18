@@ -60,7 +60,7 @@ GitHub Actions runs restore, Release build, JavaScript syntax checks, the .NET t
 
 ## Submission status
 
-The team confirms that the instructor approved the Education / Academic Productivity domain. The written approval reference, team roster, individual contributions, fresh-checkout local rehearsal, manual accessibility review, and redacted evidence artifacts must be attached before the final tag. See [Development Plan](docs/DEVELOPMENT_PLAN.md) and [Project Report](docs/REPORT.md).
+The team reports that the instructor approved the Education / Academic Productivity domain (confirmed by the project owner on 2026-12-18). Attach a written approval message or verifiable reference if available. The complete team roster, individual contributions, fresh-checkout local rehearsal, manual accessibility review, and redacted evidence artifacts must be completed before the final tag. See [Development Plan](docs/DEVELOPMENT_PLAN.md) and [Project Report](docs/REPORT.md).
 
 ## Current limitations
 
