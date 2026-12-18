@@ -107,7 +107,7 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
 
         // The public dashboard must hydrate an optional cookie principal too,
         // otherwise its logout anti-forgery token is generated for a guest.
-        var dashboard = await _client.GetAsync("/");
+        var dashboard = await _client.GetAsync("/Home/Index");
         Assert.Equal(HttpStatusCode.OK, dashboard.StatusCode);
         var dashboardHtml = await dashboard.Content.ReadAsStringAsync();
         Assert.Contains("data-server-authenticated=\"true\"", dashboardHtml);
@@ -216,7 +216,7 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
     [Fact]
     public async Task PublicMvcHomePage_DoesNotRequireLogin()
     {
-        var response = await _client.GetAsync("/");
+        var response = await _client.GetAsync("/Home/Index");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains("data-requires-auth=\"false\"", html);

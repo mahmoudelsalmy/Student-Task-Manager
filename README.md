@@ -2,7 +2,7 @@
 
 TaskMate is a student productivity application for managing academic tasks, courses, exams, deadlines, and study time.
 
-The application is hosted by **ASP.NET Core 10 MVC + Web API**. Razor pages provide the primary MVC workflow, while the original same-origin JavaScript application is retained at `/legacy` for continuity and comparison.
+The application is hosted by **ASP.NET Core 10 Web API** and serves the **Full Application SPA** (`app/Frontend/index.html`, `app/Frontend/app.js`, `app/Frontend/styles.css`) directly at `/` (with `/legacy` mapped to the same entry point for compatibility).
 
 ## Features
 
@@ -24,6 +24,12 @@ The application is hosted by **ASP.NET Core 10 MVC + Web API**. Razor pages prov
 - JWT bearer authentication plus a separate MVC cookie
 - HTML, CSS, and vanilla JavaScript
 - xUnit integration tests and Playwright browser end-to-end tests
+
+## User journeys (J1–J3)
+
+- **J1 — Browse or discover:** Authenticated students use the main workspace on `/` (`#task-list`), press `/` to focus `#task-search`, and filter by status, category, or priority (`GET /api/tasks`). Only records owned by the signed-in user are returned.
+- **J2 — Create or submit:** Students click **New task** (`#add-task-top`), fill the labeled `#task-form`, and submit (`POST /api/tasks`). The server validates required fields, enum values, and optional `courseId` ownership before persisting to SQLite (`201 Created`) and updating the UI.
+- **J3 — Review or update:** Task owners edit, delete, or progress a task's status directly in the task list or in the **Kanban board** (`data-view="kanban"`) (`GET`/`PUT`/`DELETE /api/tasks/{id}`). Cross-user access is blocked (`404 Not Found`).
 
 ## Run locally
 
@@ -65,7 +71,17 @@ GitHub Actions runs restore, build, JavaScript syntax checks, the .NET suite, an
 - `app/tests/TaskMate.Api.Tests/` — xUnit unit and API integration tests.
 - `app/tests/TaskMate.Browser.Tests/` — Playwright end-to-end tests.
 - `app/database/schema.sql` — SQL for a fresh SQLite database at the latest migration.
-- `docs/` — project scope, specification, audit, and roadmap.
+- `app/database/seed.sql` — Reproducible synthetic sample data (`demo.student@example.edu` / `DemoStudent!2026`).
+- `docs/` — [Project Scope](docs/PROJECT_SCOPE.md), [Interaction & State Plan](docs/INTERACTION_STATE_PLAN.md), [Project Report](docs/REPORT.md), [Presentation & Demo Script](docs/PRESENTATION.md), [Audit & Roadmap](docs/AUDIT_AND_ROADMAP.md), and [Development Plan](docs/DEVELOPMENT_PLAN.md).
+- `evidence/` — Organized verification evidence: [UI](evidence/ui/README.md), [HTTP](evidence/http/README.md), [Validation](evidence/validation/README.md), [Quality](evidence/quality/README.md), and [Security](evidence/security/README.md).
+
+## Reproducible sample data
+
+After the database is created (or initialized with `app/database/schema.sql`), load synthetic sample records with:
+
+```powershell
+sqlite3 app/backend/TaskMate.Web/App_Data/taskmate.db ".read app/database/seed.sql"
+```
 
 ## Current limitations
 

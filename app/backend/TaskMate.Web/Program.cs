@@ -163,18 +163,20 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Serve the Full Application SPA as the primary entry point at '/'.
+// '/legacy' remains mapped to the same SPA entry point for link compatibility.
+var publishedSpaIndexPath = Path.Combine(app.Environment.WebRootPath, "index.html");
+var sourceSpaIndexPath = Path.Combine(sourceFrontendPath, "index.html");
+var spaIndexPath = File.Exists(publishedSpaIndexPath)
+    ? publishedSpaIndexPath
+    : sourceSpaIndexPath;
+app.MapGet("/", () => Results.File(spaIndexPath, "text/html"));
+app.MapGet("/legacy", () => Results.File(spaIndexPath, "text/html"));
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
-
-// Keep the existing JavaScript application available while its screens are
-// migrated to Razor views. Its CSS, scripts and fonts remain served from wwwroot.
-var publishedLegacyIndexPath = Path.Combine(app.Environment.WebRootPath, "index.html");
-var sourceLegacyIndexPath = Path.Combine(sourceFrontendPath, "index.html");
-var legacyIndexPath = File.Exists(publishedLegacyIndexPath)
-    ? publishedLegacyIndexPath
-    : sourceLegacyIndexPath;
-app.MapGet("/legacy", () => Results.File(legacyIndexPath, "text/html"));
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok", service = "TaskMate API" }))
     .AllowAnonymous();

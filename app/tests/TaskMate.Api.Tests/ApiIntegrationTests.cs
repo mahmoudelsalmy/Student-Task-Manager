@@ -532,6 +532,99 @@ public sealed class ApiIntegrationTests : IClassFixture<TaskMateApiFactory>
         Assert.Equal(HttpStatusCode.NoContent, (await owner.DeleteAsync($"/api/study/goals/{goalId}")).StatusCode);
     }
 
+    [Fact]
+    public async Task Persistence_DataSurvivesHostRestart()
+    {
+        var dbPath = Path.Combine(Path.GetTempPath(), $"taskmate-restart-{Guid.NewGuid():N}.db");
+        var email = $"restart-{Guid.NewGuid():N}@example.com";
+        const string password = "Strong-password-123";
+        Guid createdCourseId;
+        Guid createdTaskId;
+
+        WebApplicationFactory<Program> CreateHost() => new WebApplicationFactory<Program>()
+            .WithWebHostBuilder(builder =>
+            {
+                builder.UseEnvironment("Testing");
+                builder.ConfigureAppConfiguration((_, configuration) =>
+                {
+                    configuration.AddInMemoryCollection(new Dictionary<string, string?>
+                    {
+                        ["ConnectionStrings:DefaultConnection"] = $"Data Source={dbPath};Cache=Shared;Foreign Keys=True",
+                        ["Authentication:Jwt:Issuer"] = "TaskMate.Tests",
+                        ["Authentication:Jwt:Audience"] = "TaskMate.Tests",
+                        ["Authentication:Jwt:SigningKey"] = "integration-test-signing-key-at-least-32-bytes-long"
+                    });
+                });
+            });
+
+        try
+        {
+            using (var firstHost = CreateHost())
+            using (var client1 = firstHost.CreateClient())
+            {
+                var regRes = await client1.PostAsJsonAsync("/api/auth/register", new
+                {
+                    name = "Restart Persistence Tester",
+                    email,
+                    password
+                });
+                Assert.Equal(HttpStatusCode.OK, regRes.StatusCode);
+                using var regDoc = JsonDocument.Parse(await regRes.Content.ReadAsStringAsync());
+                var token1 = regDoc.RootElement.GetProperty("accessToken").GetString();
+                client1.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token1);
+
+                var courseRes = await client1.PostAsJsonAsync("/api/courses", new
+                {
+                    name = "Software Engineering",
+                    code = "CSE362",
+                    semester = "Fall 2026"
+                });
+                Assert.Equal(HttpStatusCode.Created, courseRes.StatusCode);
+                using var courseDoc = JsonDocument.Parse(await courseRes.Content.ReadAsStringAsync());
+                createdCourseId = courseDoc.RootElement.GetProperty("id").GetGuid();
+
+                var taskRes = await client1.PostAsJsonAsync("/api/tasks", new
+                {
+                    title = "Verify restart persistence",
+                    description = "Must survive host shutdown and startup",
+                    dueDate = "2026-12-20",
+                    priority = "High",
+                    status = "InProgress",
+                    category = "Assignment",
+                    courseId = createdCourseId
+                });
+                Assert.Equal(HttpStatusCode.Created, taskRes.StatusCode);
+                using var taskDoc = JsonDocument.Parse(await taskRes.Content.ReadAsStringAsync());
+                createdTaskId = taskDoc.RootElement.GetProperty("id").GetGuid();
+            }
+
+            using (var secondHost = CreateHost())
+            using (var client2 = secondHost.CreateClient())
+            {
+                var loginRes = await client2.PostAsJsonAsync("/api/auth/login", new { email, password });
+                Assert.Equal(HttpStatusCode.OK, loginRes.StatusCode);
+                using var loginDoc = JsonDocument.Parse(await loginRes.Content.ReadAsStringAsync());
+                var token2 = loginDoc.RootElement.GetProperty("accessToken").GetString();
+                client2.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token2);
+
+                var taskGet = await client2.GetAsync($"/api/tasks/{createdTaskId}");
+                Assert.Equal(HttpStatusCode.OK, taskGet.StatusCode);
+                using var fetchedTask = JsonDocument.Parse(await taskGet.Content.ReadAsStringAsync());
+                Assert.Equal("Verify restart persistence", fetchedTask.RootElement.GetProperty("title").GetString());
+                Assert.Equal("InProgress", fetchedTask.RootElement.GetProperty("status").GetString());
+                Assert.Equal(createdCourseId, fetchedTask.RootElement.GetProperty("courseId").GetGuid());
+            }
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            if (File.Exists(dbPath))
+            {
+                File.Delete(dbPath);
+            }
+        }
+    }
+
 }
 
 public sealed class TaskMateApiFactory : WebApplicationFactory<Program>

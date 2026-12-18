@@ -18,15 +18,16 @@ public sealed class MvcRoutingTests : IClassFixture<TaskMateApiFactory>
     }
 
     [Fact]
-    public async Task RootRoute_RendersMvcHomePage()
+    public async Task RootRoute_ServesFullApplicationSpa()
     {
         var response = await _client.GetAsync("/");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("text/html", response.Content.Headers.ContentType?.MediaType);
         var html = await response.Content.ReadAsStringAsync();
-        Assert.Contains("Your semester, organised.", html);
-        Assert.Contains("/legacy", html);
+        Assert.Contains("auth-view", html);
+        Assert.Contains("app-view", html);
+        Assert.Contains("/app.js", html);
     }
 
     [Theory]
