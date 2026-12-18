@@ -28,7 +28,7 @@ Follow official course announcements for exact dates and any updates. The instru
 
 ## M4 — Quality and security
 - [x] Positive, negative, and business-rule tests exist.
-- [x] Responsive browser checks and CI regression workflow exist.
+- [x] Responsive browser checks and CI regression workflow exist; Chromium, Firefox, and WebKit are configured in Playwright (latest matrix result must pass before release).
 - [x] JWT, password hashing, rate limiting, ownership, CSP, and security headers implemented.
 - [x] Insufficient-evidence diagnosis and required follow-up evidence documented.
 - [ ] Manual keyboard/focus/accessibility review and its observations to be attached.
