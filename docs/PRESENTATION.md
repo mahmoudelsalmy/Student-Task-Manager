@@ -2,7 +2,7 @@
 
 ## 1. Version record
 - Repository: `mahmoudelsalmy/Student-Task-Manager`
-- Approved domain: Education / Academic Productivity (instructor approval confirmed by team; attach written reference)
+- Approved domain: Education / Academic Productivity (instructor approval confirmed by project owner on 2026-12-18; attach written reference)
 - Final tag/hash: **Pending final local rehearsal, evidence, roster, and final CI run.**
 - Team roster: **Pending team confirmation.**
 
@@ -25,5 +25,8 @@
 6. Stop and restart the server; sign in again and verify the task remains.
 7. Show the 375px responsive layout, keyboard navigation, and final CI evidence.
 
-## 4. Defense preparation
+## 4. Manual test preparation
+Follow [Manual Test Runbook](MANUAL_TEST_RUNBOOK.md) and show only tests actually executed on the final candidate revision. Capture genuine UI screenshots and redact all credentials/tokens from HTTP evidence.
+
+## 5. Defense preparation
 Each member should be able to explain one feature from browser event through API/controller, server validation/business logic, persistence, response, and rendered state. Replace the roster placeholders in `docs/REPORT.md` and this file before submission. Do not tag a final release until the team has completed local setup rehearsal and attached real evidence.
