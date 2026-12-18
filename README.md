@@ -2,11 +2,11 @@
 
 TaskMate is a student productivity application for managing academic tasks, courses, exams, deadlines, and study time.
 
-The application is hosted by **ASP.NET Core 10 Web API** and serves the **Full Application SPA** (`app/Frontend/index.html`, `app/Frontend/app.js`, `app/Frontend/styles.css`) directly at `/` (with `/legacy` mapped to the same entry point for compatibility).
+The application is hosted by **ASP.NET Core 10 Web API** and serves the **Full Application SPA** (`app/Frontend/index.html`, `app/Frontend/app.js`, `app/Frontend/styles.css`) directly at `/`.
 
 ## Features
 
-- Account registration and sign-in with an MVC authentication cookie and JWT bearer authentication for API requests.
+- Account registration and sign-in with JWT bearer authentication for API requests.
 - User-scoped task management with create, edit, delete, status updates, title search, filters, and pagination.
 - Course management and optional task-course relationships.
 - Exam scheduling with course, date/time, duration, location, and notes.
@@ -15,13 +15,13 @@ The application is hosted by **ASP.NET Core 10 Web API** and serves the **Full A
 - Kanban board with persisted task status updates.
 - Seven-day study planner with deadlines, suggested study minutes, and saved study blocks linked to courses or tasks.
 - Pomodoro focus timer, completed-session history, weekly/monthly study totals, and editable weekly study goals.
-- Light/dark theme preference, responsive layouts, and a retained legacy interface at `/legacy`.
+- Light/dark theme preference, responsive layouts, .
 
 ## Technology
 
 - .NET 10 / ASP.NET Core MVC and Web API
 - Entity Framework Core 10 with SQLite
-- JWT bearer authentication plus a separate MVC cookie
+- JWT bearer authentication
 - HTML, CSS, and vanilla JavaScript
 - xUnit integration tests and Playwright browser end-to-end tests
 
@@ -62,12 +62,12 @@ npx playwright install chromium
 npm test
 ```
 
-GitHub Actions runs restore, build, JavaScript syntax checks, the .NET suite, and Chromium browser tests. Browser coverage includes registration/logout, task/course/exam workflows, calendar filtering, Kanban updates, linked study blocks, weekly goals, focus timer persistence, protected MVC routes, and legacy/API availability.
+GitHub Actions runs restore, build, JavaScript syntax checks, the .NET suite, and Chromium browser tests. Browser coverage includes registration/logout, task/course/exam workflows, calendar filtering, Kanban updates, linked study blocks, weekly goals, focus timer persistence, SPA root routing and API availability.
 
 ## Repository map
 
-- `app/backend/TaskMate.Web/` — MVC host, API controllers, contracts, data model, services, repositories, and migrations.
-- `app/Frontend/` — the original Full Application SPA served at `/`, plus shared frontend assets.
+- `app/backend/TaskMate.Web/` — ASP.NET Core API host and controllers, contracts, data model, services, repositories, and migrations.
+- `app/Frontend/` — the single Full Application SPA served at `/`.
 - `app/tests/TaskMate.Api.Tests/` — xUnit unit and API integration tests.
 - `app/tests/TaskMate.Browser.Tests/` — Playwright end-to-end tests.
 - `app/database/schema.sql` — SQL for a fresh SQLite database at the latest migration.
