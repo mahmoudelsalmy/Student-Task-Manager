@@ -1,63 +1,66 @@
-# TaskMate — Project Report (CSE362c / CSE5531 | Fall 2026)
+# TaskMate — Project Report
+**Course:** CSE362c / CSE5531 | Fall 2026  
+**Domain:** ServiceHub — Education / Academic Productivity  
+**Repository:** Student-Task-Manager
 
-## 1. Scope
-TaskMate is a ServiceHub web application in the **Education / Academic Productivity** domain for university students to manage courses, tasks, exams, study plans, focus sessions, and reminders in one place.
+## 1. Scope and approved domain
+TaskMate supports university students organizing their own academic workload: courses, tasks, exams, study sessions, study plans, and reminders. The team reports that the instructor has approved the Education / Academic Productivity domain; attach the written approval or record the approval reference before final submission.
 
-- **J1 — Browse or discover:** Authenticated students use the main workspace on `/` (`#task-list`), search by title (`/` shortcut), filter by status/category/priority, and paginate through their own tasks (`GET /api/tasks`).
-- **J2 — Create or submit:** Students submit `#task-form` (title, description, due date, priority, status, category, optional course); the server validates inputs and course ownership before persisting to SQLite (`POST /api/tasks`).
-- **J3 — Review or update:** Authenticated task owners open, edit, progress status (via `#task-list` or Kanban board `data-view="kanban"`), or delete their tasks (`GET`/`PUT`/`DELETE /api/tasks/{id}`).
+### Required journeys
+- **J1 — Browse/discover:** An authenticated student opens the task workspace, searches by title, filters by status/category/priority/date, and pages through their own tasks. The browser calls `GET /api/tasks`; the API scopes results to the authenticated user.
+- **J2 — Create/submit:** The student submits the labeled task form. The browser sends `POST /api/tasks` with a JWT. The server validates the request and optional course ownership, persists through EF Core to SQLite, and returns `201 Created`; the SPA refreshes the task list and dashboard.
+- **J3 — Review/update:** The owner reads, edits, changes status, or deletes a task through `GET/PUT/DELETE /api/tasks/{taskId}`. The server enforces ownership; the SPA reflects the returned result.
 
-See [PROJECT_SCOPE.md](PROJECT_SCOPE.md) for full in-scope and out-of-scope boundaries.
+## 2. System structure
+1. **Interface:** Original Full Application SPA in `app/Frontend/index.html`, `app.js`, `theme-init.js`, `tokens.css`, and `styles.css`, served directly at `/`.
+2. **HTTP/API:** ASP.NET Core 10 API controllers in `app/backend/TaskMate.Web/Controllers/API/`, JSON contracts, JWT bearer authentication, and controlled `ProblemDetails` errors.
+3. **Business logic:** Services, repositories, and domain entities enforce validation, normalization, and owner scoping.
+4. **Persistence:** EF Core 10 with SQLite and versioned migrations. Migrations run at startup; the database file is stored on disk.
 
-## 2. System Structure (Cross-Layer Architecture)
-1. **Interface Layer (`app/Frontend/`):** Full Application SPA (`index.html`, `app.js`, `theme-init.js`, `tokens.css`, `styles.css`) served directly at `/` with semantic landmarks, labeled dialogs, and responsive layouts.
-2. **HTTP / Controller Layer (`app/backend/TaskMate.Web/Controllers/API/`):** REST API controllers (JWT bearer auth) returning `ProblemDetails` on invalid input.
-3. **Service & Domain Layer (`Services/`, `Domain/`, `Contracts/`):** `TaskService`, `AuthService`, `StudySessionService`, `ReminderProcessor`, and `PasswordHasher` enforce business rules, text normalization, UTC timestamp validation, and owner scoping.
-4. **Data & Persistence Layer (`Data/`, `Repositories/`, `app/database/`):** `TaskMateDbContext` (EF Core 10 + SQLite) with versioned migrations (`Data/Migrations/`), `schema.sql`, and `seed.sql`.
+### Cross-layer J2 trace
+`#task-form submit` → `app.js` sends `POST /api/tasks` with Bearer JWT → `TasksController.CreateTask` validates input and course ownership → `TaskService` applies business rules → repository/EF Core writes the SQLite `Tasks` row → API returns `201 Created` → SPA reloads tasks and dashboard and shows confirmation.
 
-### Complete Cross-Layer Journey (J2 Example)
-`Browser form submit (#task-form)` → `app.js fetch("POST /api/tasks", Bearer JWT)` → `TasksController.CreateTask` validates `UserId` & `CourseId` ownership → `TaskService.CreateTaskAsync` trims text & sets UTC timestamps → `TaskRepository` persists to SQLite `Tasks` table → `201 Created` JSON response → `app.js` updates `#task-list`, dashboard totals, and `#toast`.
+## 3. Architecture decisions
+- One browser interface only: the original Full Application SPA. The alternative MVC/Razor interface and MVC cookie authentication have been removed.
+- Same-origin SPA and API avoid unnecessary CORS configuration and separate frontend deployment.
+- JWT bearer authentication protects API routes. Passwords are stored as salted PBKDF2-HMAC-SHA256 hashes.
+- SQLite and EF Core migrations provide durable local persistence and reproducible schema setup.
+- Assignments are represented as task categories; exams have their own entity and lifecycle.
 
-## 3. Key Architectural Decisions
-- **ASP.NET Core 10 MVC + Web API + SQLite:** Single-process local deployment with EF Core migrations (`Database.Migrate()`) at startup, avoiding external database setup friction while guaranteeing disk persistence.
-- **Dual Auth Separation:** MVC routes use `HttpOnly` cookie authentication (`MvcAuthDefaults.CookieScheme`), while `/api/*` endpoints require explicit `Bearer` JWT tokens.
-- **Vanilla JS Modules:** Kept zero-dependency ES modules (`mvc-*.js`) rather than introducing a SPA build toolchain, simplifying local setup and CI syntax checks (`node --check`).
-- **Exams vs. Assignments:** Assignments use `TaskCategory.Assignment` on `Tasks`; `Exams` are a separate entity because scheduled UTC time, duration, location, and 24h/1h reminders differ from task status lifecycles.
+## 4. API contract and server validation
+- `GET /api/tasks`: authenticated, owner-scoped listing with search, filters, and pagination.
+- `POST /api/tasks`: authenticated create; validates task fields and linked course ownership; success is `201 Created`.
+- `GET/PUT/DELETE /api/tasks/{id}`: owner-scoped read/update/delete; success is `200` for GET/PUT and `204` for DELETE; missing or foreign records return `404`.
+- Registration rejects invalid input (`400`) and duplicate accounts (`409`); invalid credentials return `401`; auth rate limiting can return `429`.
+- Validation evidence and exact cases are documented in `evidence/http/README.md` and `evidence/validation/README.md`.
 
-## 4. API & Server-Side Validation
-All `/api/*` endpoints use `camelCase` JSON and RFC 7807 `ProblemDetails`. Key server-side validations:
-- `GET /api/tasks`: `page >= 1`, `1 <= pageSize <= 100`, `search.Length <= 120`, valid enum filters, `dueFrom <= dueThrough`.
-- `POST/PUT /api/tasks`: validates `CourseId` ownership (`400 Bad Request` if foreign); missing/foreign `taskId` returns `404 Not Found`.
-- `POST /api/auth/register`: rejects blank name, invalid email, short password (`400`), and duplicate email (`409 Conflict`).
-- `POST /api/study/sessions`: enforces UTC instants, 1–240 min bounds, no future sessions, and owned `CourseId`/`TaskId`.
+## 5. Data and persistence
+The database schema is managed by EF Core migrations in `app/backend/TaskMate.Web/Data/Migrations/`. A synthetic seed script is available at `app/database/seed.sql`; do not use real student information in test data. The integration suite includes `Persistence_DataSurvivesHostRestart`, which verifies data using two application hosts against the same SQLite file. The team must still perform and record a clean local setup/restart rehearsal for M5.
 
-Full contract details: [evidence/http/README.md](../evidence/http/README.md) and [evidence/validation/README.md](../evidence/validation/README.md).
+## 6. Quality and security
+- xUnit integration/unit tests cover positive and negative API flows, authentication, ownership isolation, validation, business rules, password hashing, reminders, study sessions, exams, and study plans.
+- Playwright Chromium tests exercise the original SPA, J1–J3 task lifecycle, supporting views, and narrow/wide layouts.
+- GitHub Actions runs restore, Release build, JavaScript syntax checks, .NET tests, and Playwright tests. Record the final CI run for the exact final commit.
+- Security controls include JWT issuer/audience/signature/lifetime validation, production signing-key guard, per-IP auth rate limiting, PBKDF2 password hashing, owner scoping, CSP and response security headers.
+- Automated checks are not a substitute for a manual keyboard/accessibility review and redacted HTTP/security evidence. See the evidence folders.
 
-## 5. Data & Persistence
-- **Schema:** 11 tables in `app/database/schema.sql` managed by 8 EF Core migrations.
-- **Reproducible Seed:** `app/database/seed.sql` provides synthetic demo accounts (`demo.student@example.edu`, `peer.student@example.edu`), courses, tasks, an exam, a study goal, a study session, and notification preferences.
-- **Restart Survival:** Verified by `ApiIntegrationTests.Persistence_DataSurvivesHostRestart`, which creates records in one `WebApplicationFactory<Program>` host, disposes it, boots a second host against the same SQLite file, and verifies the stored task and course link.
+## 7. Diagnosis cases
+### M2 — diagnosed and fixed defect
+The original SPA attempted to attach listeners to optional controls that were absent from the markup. A null-reference error stopped later event binding, including the keyboard search shortcut. The fix added null-safe listener registration without changing the original UI. See commit `dc9179862d14d4e809146e6599541718d6651d16` and the before/after CI links in `evidence/ui/README.md`.
 
-## 6. Quality & Security Verification
-- **xUnit Suite (`app/tests/TaskMate.Api.Tests/`):** Covers positive flows, negative validation (`400`/`401`/`404`/`409`), business rules (course deletion unlinks tasks; study-plan blocks excluded from study summaries; completed tasks suppress reminders), password hashing, and cross-user isolation.
-- **Playwright E2E Suite (`app/tests/TaskMate.Browser.Tests/`):** Covers registration/login/logout, J1–J3 task lifecycle, Kanban, Calendar, Courses, Exams, Study Planner, Focus Timer, Notifications, responsive layouts (`375x812`, `390x844`, `1280x800`), `/` keyboard shortcut, and zero console `pageerror`s.
-- **Security Controls:** PBKDF2-HMAC-SHA256 (600,000 iterations), per-IP rate limiting on `/api/auth/*`, Production JWT secret guard, `HttpOnly`/`SameSite=Lax` cookies, local `returnUrl` validation, CSP/security headers, and strict `UserId` scoping.
+### M4 — insufficient evidence diagnosis
+A user reports that the notifications endpoint returned `200 OK` with an empty inbox. That response alone cannot identify the root cause. Additional evidence is required: task due date/status, notification preferences, reminder schedule/status/idempotency row, current UTC time, and background-worker logs. The investigation steps are in `evidence/quality/README.md`.
 
-See [evidence/quality/README.md](../evidence/quality/README.md) and [evidence/security/README.md](../evidence/security/README.md).
+## 8. Limitations and next actions
+- SQLite is intended for local/single-instance use; production-scale multi-instance hosting would need a server database.
+- A manual local setup rehearsal, real screenshots, redacted HTTP/database evidence, and manual accessibility review must be attached.
+- Attach the instructor approval reference and complete the real team roster and individual contributions.
+- Create/review the slide deck and rehearse each member's cross-layer explanation.
+- Do not claim these manual items are complete until the team performs them.
 
-## 7. Diagnosis Cases
-- **M2 Before/After Defect (current Full Application):** The original SPA's `bindEvents()` attempted to register listeners on optional plan-block controls that are not present in the original root markup. The first missing element caused a null-reference exception and prevented later listeners (including the `/` search shortcut) from being registered. Before: CI run [50330889050](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50330889050) reported browser E2E failures. Fix: commit [dc9179862d14d4e809146e6599541718d6651d16](https://github.com/mahmoudelsalmy/Student-Task-Manager/commit/dc9179862d14d4e809146e6599541718d6651d16) guards optional listener targets without changing the original HTML/CSS. After: browser E2E passed in [50332762894](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50332762894) and subsequent run [50333360158](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50333360158). See [evidence/ui/README.md](../evidence/ui/README.md).
-- **M4 Insufficient-Evidence Diagnosis:** Empty `GET /api/notifications` (`200 OK`) report where HTTP status alone cannot distinguish between unscheduled/future `ScheduledAtUtc`, `Completed`-task suppression, disabled `NotificationPreferences`, or worker failure — requires inspecting `Reminders`, `Tasks`, `NotificationPreferences`, and `ReminderBackgroundService` logs. See [evidence/quality/README.md](../evidence/quality/README.md).
+## 9. Team roster and individual contributions
+**Pending team confirmation — do not invent names or contributions.**
 
-## 8. Limitations & Open Defects
-- **Local Windows Application Control (`0x800711C7`):** Blocks executing compiled `.NET` test assemblies directly from `D:\` in the local Windows sandbox (`dotnet build` succeeds; GitHub Actions CI runs the full `.NET` + Playwright suite).
-- **Future Backlog (out of M5 scope):** Task subtasks, recurrence, file attachments, richer analytics charts, profile/settings page, and automated DB backup/restore.
-
-## 9. Individual Contributions
-> **Team Action Required:** The roster and contribution rows below are placeholders, not confirmed team information. Replace them with the actual team members, IDs, and verified contributions. Do not submit this report with placeholders.
-
-| Member Name | Student ID | Primary Responsibilities & Verified Commits |
-|---|---|---|
-| *(Member 1)* | *(ID)* | *(e.g., Backend API, Auth/Security, EF Core Migrations)* |
-| *(Member 2)* | *(ID)* | *(e.g., MVC Views, Frontend JS Modules, Responsive UI)* |
-| *(Member 3)* | *(ID)* | *(e.g., Tests, Evidence Folders, Report & Presentation)* |
+| Member name | Student ID | Individual contribution | Cross-layer journey explained |
+|---|---|---|---|
+| To be supplied by team | To be supplied by team | To be confirmed | To be confirmed |
