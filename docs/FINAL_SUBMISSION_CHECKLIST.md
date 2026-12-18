@@ -13,7 +13,8 @@ This file separates work already implemented from proof that only the project te
 - [ ] Confirm the complete team roster and student IDs in `docs/REPORT.md`.
 - [ ] Record each member's actual contribution and which cross-layer journey they can explain.
 - [ ] Perform a clean checkout setup on a team machine and complete `evidence/quality/local-rehearsal-template.md`.
-- [ ] Execute the manual test cases in `docs/MANUAL_TEST_RUNBOOK.md` and attach the actual results.
+- [x] Record the manual UI/API/security/responsive/keyboard checks actually executed on 2026-12-18 in [manual verification record](../evidence/quality/manual-verification-record-2026-12-18.md).
+- [ ] Complete any remaining runbook cases and attach the original screenshots, redacted HTTP traces, and supporting artifacts; the record explicitly identifies what remains unverified.
 - [ ] Run the app, create a record, stop the process, restart it, sign in again, and complete `evidence/quality/database-restart-template.md`.
 - [ ] Capture genuine UI screenshots from the final local build. Do not substitute mockups or screenshots from a different revision.
 - [ ] Capture redacted HTTP traces for J1/J2/J3 and at least one rejected request.
