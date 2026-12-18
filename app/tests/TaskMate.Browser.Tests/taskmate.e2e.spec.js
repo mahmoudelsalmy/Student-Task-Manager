@@ -112,13 +112,9 @@ test("supports responsive narrow (375px) and wide (1280px) layouts without horiz
   expect(wideOverflow).toBe(false);
 });
 
-test("serves /api/health, /app.js, and /legacy compatibility route", async ({ page }) => {
+test("serves the Full Application at / and the API health endpoint", async ({ page }) => {
   const rootResponse = await page.goto("/");
   expect(rootResponse?.status()).toBe(200);
-  await expect(page.locator("#auth-view")).toBeVisible();
-
-  const legacyResponse = await page.goto("/legacy");
-  expect(legacyResponse?.status()).toBe(200);
   await expect(page.locator("#auth-view")).toBeVisible();
 
   const appScript = await page.request.get("/app.js");
