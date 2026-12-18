@@ -8,8 +8,8 @@ The frontend is plain HTML, CSS, and JavaScript served by the ASP.NET Core MVC h
 |---|---|
 | `index.html` and `app.js` | Original Full Application single-page application, served directly at `/` (and `/legacy` for compatibility). |
 | `tokens.css` and `styles.css` | Design tokens, themes, components, and the original Full Application layout styles. |
-| `mvc.css` | Layout and components specific to the Razor MVC pages. |
-| `mvc-auth.js` | MVC cookie/JWT session bootstrap, expiry handling, and sign-in/sign-out form behavior. |
+| `mvc.css` | Layout and components specific to supporting Razor MVC pages. |
+| `mvc-auth.js` | MVC cookie/JWT session bootstrap, expiry handling, and sign-in/sign-out form behavior for supporting MVC routes. |
 | `mvc-theme.js` and `theme-init.js` | Persistent light/dark preference and pre-paint theme selection. |
 | `mvc-dashboard.js`, `mvc-pages.js` | Dashboard data and task/course/exam CRUD interactions. |
 | `mvc-extra-pages.js`, `mvc-board.js`, `mvc-study.js` | Calendar, study planner, Kanban board, focus timer, session history, and study goals. |
