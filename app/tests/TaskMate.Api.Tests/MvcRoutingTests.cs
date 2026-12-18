@@ -49,13 +49,11 @@ public sealed class MvcRoutingTests : IClassFixture<TaskMateApiFactory>
     }
 
     [Fact]
-    public async Task LegacyFrontend_RemainsAvailableDuringMigration()
+    public async Task LegacyRoute_RedirectsToThePrimaryTaskMateFrontend()
     {
         var response = await _client.GetAsync("/legacy");
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("text/html", response.Content.Headers.ContentType?.MediaType);
-        var html = await response.Content.ReadAsStringAsync();
-        Assert.Contains("auth-view", html);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("/", response.Headers.Location?.OriginalString);
     }
 }
