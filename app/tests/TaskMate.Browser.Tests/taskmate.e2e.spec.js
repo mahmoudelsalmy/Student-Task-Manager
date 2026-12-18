@@ -96,9 +96,10 @@ test("the original frontend signs in and opens the student workspace", async ({ 
   expect(pageErrors).toEqual([]);
 });
 
-test("serves the original SPA and same-origin API during the MVC migration", async ({ page }) => {
+test("legacy URL redirects to the primary original SPA and same-origin API", async ({ page }) => {
   const legacyResponse = await page.goto("/legacy");
   expect(legacyResponse?.status()).toBe(200);
+  await expect(page).toHaveURL(/\/$/);
   await expect(page.locator("#auth-view")).toBeVisible();
   await expect(page.locator("#app-view")).toBeAttached();
 
