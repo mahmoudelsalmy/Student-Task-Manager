@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>TaskMate.Web</RootNamespace>
     <AssemblyName>TaskMate.Web</AssemblyName>
+    <UserSecretsId>138ed58a-3f6b-428e-8128-36f62eb30830</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
