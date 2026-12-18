@@ -2,7 +2,7 @@
 
 TaskMate is a full-stack task manager for students. Register an account, organize assignments, exams, projects, and personal tasks, and keep an eye on what is due soon or overdue.
 
-It uses an ASP.NET Core 10 MVC + Web API, EF Core 10, SQLite, JWT bearer authentication, and a responsive HTML/CSS/JavaScript frontend served by the API. No separate frontend server, Node.js, or npm install is needed.
+It uses an ASP.NET Core 10 Web API, EF Core 10, SQLite, JWT bearer authentication, and a responsive HTML/CSS/JavaScript frontend served by the API. No separate frontend server, Node.js, or npm install is needed.
 
 ## Features
 
@@ -11,7 +11,7 @@ It uses an ASP.NET Core 10 MVC + Web API, EF Core 10, SQLite, JWT bearer authent
 - Course management with course name, code, instructor, semester, and display color.
 - Create, view, edit, complete, and delete tasks with due dates, priority, status, category, notes, and an optional course link.
 - Monthly deadline calendar, status-based Kanban board, and a seven-day study planner with day-by-day suggested minutes based on non-completed task categories.
-- Authenticated study-session creation, recent-session history, and total/weekly/monthly time summaries, with a recoverable Pomodoro focus timer and weekly goals in the MVC UI.
+- Authenticated study-session creation, recent-session history, and total/weekly/monthly time summaries, with a recoverable Pomodoro focus timer and weekly goals in the Full Application.
 - Weekly study goals with optional course scope and progress calculated from completed sessions.
 - A saved seven-day study planner with editable study blocks linked to optional courses and tasks.
 - User-owned exam scheduling with course, local-time entry, duration, location and notes; assignments continue to use task categories.
@@ -69,7 +69,7 @@ From the `app` directory:
 dotnet test TaskMate.slnx --configuration Release
 ```
 
-The xUnit suite covers password hashing and verification, malformed password hashes, task text normalization, timestamps, authentication, task and course ownership, course validation, optional task-course links including deletion behavior, study-session API behavior, exams, study goals, and saved study-plan ownership and reference validation. Playwright browser tests cover the MVC workflows and the retained legacy entry point. Run them from `app/tests/TaskMate.Browser.Tests/` with `npm install`, `npx playwright install chromium`, and `npm test`. GitHub Actions runs restore, build, JavaScript syntax checks, the .NET suite, and the Chromium browser suite for changes under `app/`.
+The xUnit suite covers password hashing and verification, malformed password hashes, task text normalization, timestamps, authentication, task and course ownership, course validation, optional task-course links including deletion behavior, study-session API behavior, exams, study goals, and saved study-plan ownership and reference validation. Playwright browser tests cover the original Full Application workflows. Run them from `app/tests/TaskMate.Browser.Tests/` with `npm install`, `npx playwright install chromium`, and `npm test`. GitHub Actions runs restore, build, JavaScript syntax checks, the .NET suite, and the Chromium browser suite for changes under `app/`.
 
 ## Database migrations
 
@@ -174,31 +174,9 @@ Example task create/update body:
 Send the returned token in `Authorization: Bearer <token>` for protected routes. Validation errors use ASP.NET Core Problem Details responses. A task ID that is missing or belongs to another user returns `404`.
 
 
-## MVC authentication
+## Full Application interface
 
-The Razor pages use a separate ASP.NET Core authentication cookie. The cookie is `HttpOnly` and `SameSite=Lax`, and the app requires the `Secure` flag outside Development and Testing. Cookie lifetime matches the JWT access-token lifetime.
-
-- `GET /Account/Login` and `GET /Account/Register` render the MVC forms.
-- `POST /Account/Login` and `POST /Account/Register` validate antiforgery tokens, apply the auth rate limit, and issue the MVC cookie plus a JWT for API calls.
-- `GET /Account/AccessToken` returns the JWT to a browser that has a valid MVC cookie but no tab-scoped token. It requires the MVC cookie.
-- `POST /Account/Logout` validates antiforgery and clears the MVC cookie.
-
-MVC task, course, exam, calendar, planner, and focus pages require the cookie on the server. API controllers continue to require `Authorization: Bearer <token>`; the MVC cookie is not accepted as an API credential. The browser keeps the JWT in `sessionStorage` for same-origin API calls in the current tab, while the protected cookie authorizes MVC page requests.
-
-
-## Supporting MVC feature pages
-
-These server-rendered routes use the same-origin API and remain available as supporting routes; the original Full Application SPA at `/` remains the primary user experience:
-
-- `/` — dashboard task totals and navigation.
-- `/Tasks` — task create/edit/delete, status changes, search, status/category/priority/date filters and pagination. Tasks may be linked to a course.
-- `/Courses` and `/Exams` — create, edit and delete user-owned courses and scheduled exams.
-- `/Planning/Calendar` — monthly task-deadline and exam calendar with links back to edit records.
-- `/Planning/Board` — Kanban columns for To do, In progress and Completed, with persisted status updates.
-- `/Planning/Planner` — seven-day view of task deadlines and persisted study blocks, including create/edit/delete and optional course/task links.
-- `/StudyPage` — recoverable Pomodoro focus timer, completed-session history, weekly/monthly totals and editable weekly study goals.
-
-The original Full Application SPA (`app/Frontend/index.html` + `app.js`) is the primary user interface at `/`. `/legacy` serves the same SPA as a compatibility alias. Razor MVC routes remain available for supporting/server-rendered workflows, but must not replace the root experience or introduce a separate landing page.
+The original Full Application SPA (`app/Frontend/index.html` and `app.js`) is the only browser interface and is served directly at `/`. It uses the API's JWT bearer authentication; protected API requests send `Authorization: Bearer <token>`. No MVC/Razor pages, cookie authentication, or alternate `/legacy` route are part of the application.
 
 ## Configuration
 
@@ -241,7 +219,6 @@ Student-Task-Manager/
 │   │   ├── Domain/           # Entities and enums
 │   │   ├── Repositories/     # Data access
 │   │   ├── Services/         # Application and authentication services
-│   │   ├── Views/            # Razor views and shared layout
 │   │   ├── Program.cs
 │   │   └── TaskMate.Web.csproj
 │   ├── Frontend/             # Source HTML, CSS, JavaScript, and fonts
