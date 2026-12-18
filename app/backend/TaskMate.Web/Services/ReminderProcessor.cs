@@ -4,7 +4,7 @@ using TaskMate.Api.Domain;
 
 namespace TaskMate.Api.Services;
 
-public sealed class ReminderProcessor(TaskMateDbContext db, TimeProvider clock) : IReminderProcessor
+public sealed class ReminderProcessor(TaskMateDbContext db, TimeProvider clock, IConfiguration configuration, IEmailSender emailSender, ILogger<ReminderProcessor> logger) : IReminderProcessor
 {
     private const string Pending = "Pending";
     private const string Sent = "Sent";
@@ -41,6 +41,29 @@ public sealed class ReminderProcessor(TaskMateDbContext db, TimeProvider clock) 
 
             var alreadyCreated = await db.Notifications.AnyAsync(
                 item => item.ReminderId == reminder.Id, cancellationToken);
+
+            // Task deadline emails are sent only when explicitly enabled. The
+            // user's registered email address is read from the Users table.
+            if (reminder.SourceType == "Task" &&
+                reminder.Kind == "TaskDue24Hours" &&
+                configuration.GetValue<bool>("Email:Enabled"))
+            {
+                var userEmail = await db.Users.AsNoTracking()
+                    .Where(user => user.Id == reminder.UserId)
+                    .Select(user => user.Email)
+                    .SingleOrDefaultAsync(cancellationToken);
+
+                if (!string.IsNullOrWhiteSpace(userEmail))
+                {
+                    await emailSender.SendAsync(
+                        userEmail,
+                        content.Value.Title,
+                        $"{content.Value.Message}\n\nThis is an automatic reminder from TaskMate.",
+                        cancellationToken);
+                    logger.LogInformation("Task deadline email sent for reminder {ReminderId}.", reminder.Id);
+                }
+            }
+
             if (!alreadyCreated)
             {
                 db.Notifications.Add(new Notification
