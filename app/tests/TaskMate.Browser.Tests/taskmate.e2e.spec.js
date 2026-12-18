@@ -131,3 +131,31 @@ test("serves the Full Application at / and the API health endpoint", async ({ pa
   expect(healthResponse.status()).toBe(200);
   expect(await healthResponse.json()).toMatchObject({ status: "ok", service: "TaskMate API" });
 });
+
+test("provides keyboard skip navigation and labeled authentication/task forms", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".skip-link")).toBeFocused();
+
+  await page.locator("#register-tab").click();
+  const authLabels = await page.locator("#auth-form").evaluate(form =>
+    Array.from(form.querySelectorAll("input:not([type=hidden]), select, textarea"))
+      .filter(element => element.offsetParent !== null)
+      .every(element => element.labels?.length > 0 || Boolean(element.getAttribute("aria-label")))
+  );
+  expect(authLabels).toBe(true);
+
+  await page.locator("#auth-name").fill("Accessibility Tester");
+  await page.locator("#auth-email").fill("a11y-" + randomUUID() + "@example.com");
+  await page.locator("#auth-password").fill("Strong-password-123!");
+  await page.locator("#auth-submit").click();
+  await expect(page.locator("#app-view")).toBeVisible();
+
+  await page.locator("#add-task-top").click();
+  const taskLabels = await page.locator("#task-form").evaluate(form =>
+    Array.from(form.querySelectorAll("input:not([type=hidden]), select, textarea"))
+      .filter(element => element.offsetParent !== null)
+      .every(element => element.labels?.length > 0 || Boolean(element.getAttribute("aria-label")))
+  );
+  expect(taskLabels).toBe(true);
+});
