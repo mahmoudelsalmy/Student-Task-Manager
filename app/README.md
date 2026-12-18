@@ -252,3 +252,16 @@ Student-Task-Manager/
 ## License
 
 No license has been selected for this repository yet. Add one before redistributing the project.
+
+
+## Course submission clarification (Fall 2026)
+
+The root README and docs/REQUIREMENTS_TRACEABILITY.md are the current course-facing source of truth for the CSE362c / CSE5531 submission. The primary application UI is the original same-origin frontend at /; /legacy redirects to /. MVC authentication and protected compatibility routes are not a separate primary dashboard. Older paragraphs in this file that describe MVC pages as the primary workflow or the original interface as a retained legacy app are historical and should not be used to explain the current routing.
+
+For the complete J1–J3 browser → HTTP → server validation/logic → SQLite → response → UI journeys, milestone readiness, diagnosis case and evidence structure, see:
+- ../README.md
+- ../docs/REQUIREMENTS_TRACEABILITY.md
+- ../docs/DIAGNOSIS_CASE.md
+- ../evidence/README.md
+
+Do not claim visual, accessibility, cross-browser, or production deployment verification unless the corresponding reproducible evidence has actually been captured. The course does not require production hosting.
