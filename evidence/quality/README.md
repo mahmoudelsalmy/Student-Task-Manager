@@ -1,7 +1,7 @@
 # Quality, Testing & Diagnosis Evidence
 
 ## Automated test coverage
-The xUnit suite in `app/tests/TaskMate.Api.Tests/` includes positive and negative authentication/API cases, owner isolation, validation, password hashing, study sessions, exams, study goals/plans, notifications, and reminder business rules.
+The xUnit suite in `app/tests/TaskMate.Api.Tests/` includes positive and negative authentication/API cases, owner isolation (including direct cross-user course reads), validation, password hashing, study sessions, exams, study goals/plans, notifications, and reminder business rules.
 
 ### Business-rule tests
 - `Tasks_CanLinkToOwnedCourse_RejectForeignCourse_AndClearLinkOnCourseDelete`: deleting a course unlinks tasks without deleting them.
@@ -17,6 +17,9 @@ Playwright tests in `app/tests/TaskMate.Browser.Tests/taskmate.e2e.spec.js` cove
 Automated viewport overflow checks are not a full accessibility audit. Perform and record manual keyboard/focus review and assistive-technology checks where available.
 
 ## Insufficient-evidence diagnosis (M4)
+
+The detailed [M4 diagnostic worksheet](m4-insufficient-evidence-diagnostic.md) is prepared with the evidence checklist and decision table. It is explicitly marked **not executed** until a team member records live task, preference, reminder-row, UTC-clock, worker-log, and inbox observations.
+
 **Symptom:** A student reports no notification, while `GET /api/notifications` returns `200 OK` with an empty list.
 
 **Why evidence is insufficient:** The HTTP status only confirms that the endpoint responded. It does not prove that a reminder was scheduled, due, processed, or suppressed.
