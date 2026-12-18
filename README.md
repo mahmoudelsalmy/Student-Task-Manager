@@ -67,8 +67,8 @@ GitHub Actions runs restore, build, JavaScript syntax checks, the .NET suite, an
 ## Repository map
 
 - `app/backend/TaskMate.Web/` — MVC host, API controllers, contracts, data model, services, repositories, and migrations.
-- `app/Frontend/` — legacy SPA assets and shared MVC JavaScript/CSS assets.
-- `app/backend/TaskMate.Api.Tests/` — xUnit unit and API integration tests.
+- `app/Frontend/` — the original Full Application SPA served at `/`, plus shared frontend assets.
+- `app/tests/TaskMate.Api.Tests/` — xUnit unit and API integration tests.
 - `app/tests/TaskMate.Browser.Tests/` — Playwright end-to-end tests.
 - `app/database/schema.sql` — SQL for a fresh SQLite database at the latest migration.
 - `app/database/seed.sql` — Reproducible synthetic sample data (`demo.student@example.edu` / `DemoStudent!2026`).
