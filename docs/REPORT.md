@@ -46,7 +46,7 @@ Full contract details: [evidence/http/README.md](../evidence/http/README.md) and
 See [evidence/quality/README.md](../evidence/quality/README.md) and [evidence/security/README.md](../evidence/security/README.md).
 
 ## 7. Diagnosis Cases
-- **M2 Before/After Defect:** MVC navigation event binding and `/Notifications` route assertion mismatch (`81b58b9`, `21fbc28`, PR #5) — resolved by aligning shared MVC navigation handlers and verified via Playwright E2E. See [evidence/ui/README.md](../evidence/ui/README.md).
+- **M2 Before/After Defect (current Full Application):** The original SPA's `bindEvents()` attempted to register listeners on optional plan-block controls that are not present in the original root markup. The first missing element caused a null-reference exception and prevented later listeners (including the `/` search shortcut) from being registered. Before: CI run [50330889050](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50330889050) reported browser E2E failures. Fix: commit [dc9179862d14d4e809146e6599541718d6651d16](https://github.com/mahmoudelsalmy/Student-Task-Manager/commit/dc9179862d14d4e809146e6599541718d6651d16) guards optional listener targets without changing the original HTML/CSS. After: browser E2E passed in [50332762894](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50332762894) and subsequent run [50333360158](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50333360158). See [evidence/ui/README.md](../evidence/ui/README.md).
 - **M4 Insufficient-Evidence Diagnosis:** Empty `GET /api/notifications` (`200 OK`) report where HTTP status alone cannot distinguish between unscheduled/future `ScheduledAtUtc`, `Completed`-task suppression, disabled `NotificationPreferences`, or worker failure — requires inspecting `Reminders`, `Tasks`, `NotificationPreferences`, and `ReminderBackgroundService` logs. See [evidence/quality/README.md](../evidence/quality/README.md).
 
 ## 8. Limitations & Open Defects
@@ -54,7 +54,7 @@ See [evidence/quality/README.md](../evidence/quality/README.md) and [evidence/se
 - **Future Backlog (out of M5 scope):** Task subtasks, recurrence, file attachments, richer analytics charts, profile/settings page, and automated DB backup/restore.
 
 ## 9. Individual Contributions
-> **Team Action Required:** Fill in each team member's name, ID, and verified contributions before final M5 submission.
+> **Team Action Required:** The roster and contribution rows below are placeholders, not confirmed team information. Replace them with the actual team members, IDs, and verified contributions. Do not submit this report with placeholders.
 
 | Member Name | Student ID | Primary Responsibilities & Verified Commits |
 |---|---|---|
