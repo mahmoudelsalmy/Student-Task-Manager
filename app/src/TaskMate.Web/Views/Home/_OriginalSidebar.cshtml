@@ -1,0 +1,39 @@
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+      <a class="brand" href="/" aria-label="TaskMate">
+        <span class="brand-mark" aria-hidden="true">t</span><span class="brand-word">taskmate</span>
+      </a>
+
+      <nav class="side-nav" aria-label="Main navigation">
+        <div class="nav-group" role="group" aria-labelledby="nav-h-workspace">
+          <div class="nav-heading" id="nav-h-workspace">Workspace</div>
+          <button class="nav-link active" type="button" data-view="all" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-tasks"/></svg><span class="nav-label">My tasks</span><span id="nav-total" class="nav-count">0</span></button>
+          <button class="nav-link" type="button" data-view="upcoming"><svg class="icon" aria-hidden="true"><use href="#i-upcoming"/></svg><span class="nav-label">Upcoming</span><span id="nav-upcoming" class="nav-count">0</span></button>
+          <button class="nav-link" type="button" data-view="completed"><svg class="icon" aria-hidden="true"><use href="#i-done"/></svg><span class="nav-label">Completed</span></button>
+        </div>
+        <div class="nav-group" role="group" aria-labelledby="nav-h-plan">
+          <div class="nav-heading" id="nav-h-plan">Plan</div>
+          <button class="nav-link" type="button" data-view="kanban"><svg class="icon" aria-hidden="true"><use href="#i-board"/></svg><span class="nav-label">Kanban board</span></button>
+          <button class="nav-link" type="button" data-view="calendar"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span class="nav-label">Calendar</span></button>
+          <button class="nav-link" type="button" data-view="planner"><svg class="icon" aria-hidden="true"><use href="#i-plan"/></svg><span class="nav-label">Study planner</span></button>
+        </div>
+        <div class="nav-group" role="group" aria-labelledby="nav-h-academics">
+          <div class="nav-heading" id="nav-h-academics">Academics</div>
+          <button class="nav-link" type="button" data-view="courses"><svg class="icon" aria-hidden="true"><use href="#i-course"/></svg><span class="nav-label">Courses</span><span id="nav-courses" class="nav-count">0</span></button>
+          <button class="nav-link" type="button" data-view="exams"><svg class="icon" aria-hidden="true"><use href="#i-exam"/></svg><span class="nav-label">Exams</span></button>
+        </div>
+        <div class="nav-group" role="group" aria-labelledby="nav-h-focus">
+          <div class="nav-heading" id="nav-h-focus">Focus</div>
+          <button class="nav-link" type="button" data-view="study"><svg class="icon" aria-hidden="true"><use href="#i-timer"/></svg><span class="nav-label">Focus timer</span></button>
+          <button class="nav-link" type="button" data-view="notifications"><svg class="icon" aria-hidden="true"><use href="#i-upcoming"/></svg><span class="nav-label">Notifications</span><span id="nav-unread" class="nav-count">0</span></button>
+        </div>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="profile">
+          <span id="avatar" class="avatar" aria-hidden="true">S</span>
+          <span class="profile-copy"><strong id="profile-name">Student</strong><small id="profile-email">student@@example.com</small></span>
+          <button id="logout-button" class="icon-button" type="button" aria-label="Sign out" title="Sign out"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg></button>
+        </div>
+      </div>
+    </aside>
+    <div id="sidebar-scrim" class="scrim" hidden></div>
