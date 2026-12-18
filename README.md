@@ -90,7 +90,7 @@ GitHub Actions workflow: .github/workflows/taskmate-ci.yml.
 - evidence/ — reproducible course evidence, added only after checks are performed.
 
 ## Evidence and submission
-See docs/REQUIREMENTS_TRACEABILITY.md, docs/DIAGNOSIS_CASE.md, and evidence/README.md.
+See docs/REQUIREMENTS_TRACEABILITY.md, docs/DIAGNOSIS_CASE.md, docs/FINAL_REPORT.md, docs/DEMO_SCRIPT.md, docs/TEAM_AND_APPROVAL.md, and evidence/README.md.
 
 The project must not be described as fully course-verified until the team has captured actual UI, HTTP, database, quality and security evidence, attached the official team roster/domain approval, rehearsed setup from a clean checkout, and prepared the report, presentation, demo script and final tag.
 
