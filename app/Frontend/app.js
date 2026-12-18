@@ -15,6 +15,9 @@
     planningDate: new Date(),
     loadId: 0,
     toastTimer: null,
+    notifications: [],
+    unreadNotifications: 0,
+    notificationPollTimer: null,
     pomodoro: null,
     pomodoroTick: null,
   };
@@ -69,6 +72,80 @@
     state.toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
   }
 
+
+  function renderNotifications() {
+    const count = $("#notification-count");
+    const list = $("#notification-list");
+    if (!count || !list) return;
+
+    count.textContent = state.unreadNotifications > 99 ? "99+" : String(state.unreadNotifications);
+    count.hidden = state.unreadNotifications === 0;
+    $("#notification-bell")?.setAttribute("aria-label",
+      state.unreadNotifications ? `Notifications, ${state.unreadNotifications} unread` : "Notifications");
+
+    list.replaceChildren();
+    if (!state.notifications.length) {
+      const empty = document.createElement("p");
+      empty.className = "notification-empty";
+      empty.textContent = "You’re all caught up. New reminders will appear here.";
+      list.append(empty);
+      $("#notifications-read-all").disabled = true;
+      return;
+    }
+
+    $("#notifications-read-all").disabled = state.unreadNotifications === 0;
+    for (const item of state.notifications) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `notification-item${item.readAtUtc ? "" : " unread"}`;
+      const heading = document.createElement("span");
+      heading.className = "notification-item-title";
+      heading.textContent = item.title;
+      const message = document.createElement("span");
+      message.className = "notification-item-message";
+      message.textContent = item.message;
+      const time = document.createElement("span");
+      time.className = "notification-item-time";
+      const created = new Date(item.createdAtUtc);
+      time.textContent = Number.isNaN(created.getTime()) ? "" : created.toLocaleString();
+      button.append(heading, message, time);
+      button.addEventListener("click", () => markNotificationRead(item.id));
+      list.append(button);
+    }
+  }
+
+  async function loadNotifications() {
+    const result = await api("/api/notifications?limit=30");
+    state.notifications = result.items || [];
+    state.unreadNotifications = result.unreadCount || 0;
+    renderNotifications();
+  }
+
+  async function markNotificationRead(id) {
+    try {
+      await api(`/api/notifications/${encodeURIComponent(id)}/read`, { method: "POST" });
+      await loadNotifications();
+    } catch (error) {
+      showToast(error.message, true);
+    }
+  }
+
+  async function markAllNotificationsRead() {
+    try {
+      await api("/api/notifications/read-all", { method: "POST" });
+      await loadNotifications();
+    } catch (error) {
+      showToast(error.message, true);
+    }
+  }
+
+  function startNotificationPolling() {
+    clearInterval(state.notificationPollTimer);
+    state.notificationPollTimer = setInterval(() => {
+      loadNotifications().catch(error => console.warn("Could not refresh notifications.", error));
+    }, 60000);
+  }
+
   async function api(path, options = {}) {
     const headers = new Headers(options.headers || {});
     if (options.body !== undefined) headers.set("Content-Type", "application/json");
@@ -114,6 +191,11 @@
     state.pomodoro = null;
     state.token = null;
     state.user = null;
+    clearInterval(state.notificationPollTimer);
+    state.notificationPollTimer = null;
+    state.notifications = [];
+    state.unreadNotifications = 0;
+    renderNotifications();
     sessionStorage.removeItem("taskmate.accessToken");
     showAuth();
     if (showNotice) showToast("You’re signed out. See you soon.");
@@ -154,6 +236,8 @@
     $("#tasks-heading").firstChild.textContent = "My tasks ";
     await refreshDashboard();
     await Promise.all([loadTasks(), loadCourses()]);
+    await loadNotifications().catch(error => console.warn("Could not load notifications.", error));
+    startNotificationPolling();
   }
 
   function setWelcome() {
@@ -599,6 +683,24 @@ async function deleteExam(exam){if(!await confirmAction({title:"Delete exam?",me
 
     $("#logout-button")?.addEventListener("click", () => signOut());
     $("#add-task-top")?.addEventListener("click", () => openTaskDialog());
+    $("#notification-bell")?.addEventListener("click", async () => {
+      const panel = $("#notification-panel");
+      const willOpen = panel.hidden;
+      panel.hidden = !willOpen;
+      $("#notification-bell").setAttribute("aria-expanded", String(willOpen));
+      if (willOpen) {
+        try { await loadNotifications(); }
+        catch (error) { showToast(error.message, true); }
+      }
+    });
+    $("#notifications-read-all")?.addEventListener("click", markAllNotificationsRead);
+    document.addEventListener("click", event => {
+      const wrap = $("#notification-wrap");
+      if (wrap && !wrap.contains(event.target)) {
+        $("#notification-panel").hidden = true;
+        $("#notification-bell")?.setAttribute("aria-expanded", "false");
+      }
+    });
     $("#add-task-panel")?.addEventListener("click", () => openTaskDialog());
     $("#empty-add")?.addEventListener("click", () => openTaskDialog());
     $("#dialog-close")?.addEventListener("click", () => $("#task-dialog").close());
@@ -693,6 +795,8 @@ $("#add-course")?.addEventListener("click",()=>courseDialog());$("#course-empty-
       $("#avatar").textContent = [...state.user.name.trim()][0]?.toUpperCase() || "S";
       setWelcome();
       await Promise.all([refreshDashboard(), loadTasks(), loadCourses()]);
+      await loadNotifications().catch(error => console.warn("Could not load notifications.", error));
+      startNotificationPolling();
     } catch (error) {
       if (state.token) {
         signOut(false);
