@@ -62,6 +62,10 @@ dotnet run --no-launch-profile --project app/backend/TaskMate.Web/TaskMate.Web.c
 
 Set `ConnectionStrings__DefaultConnection` to change the SQLite location. Relative paths resolve from the API content directory. Keep the database on durable storage and back it up before upgrades. SQLite here is intended for local use or a single app instance. Use a server database and its EF provider for horizontally scaled deployments.
 
+## Manual submission checks
+
+Follow [`../../docs/MANUAL_TEST_RUNBOOK.md`](../../docs/MANUAL_TEST_RUNBOOK.md) for the required J1/J2/J3, persistence, HTTP, security, accessibility, reminder, and insufficient-evidence manual checks. Record actual outcomes; do not mark unexecuted tests as passed.
+
 ## Run tests
 
 From the `app` directory:
