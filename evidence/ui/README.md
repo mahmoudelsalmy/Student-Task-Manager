@@ -22,6 +22,16 @@
 See [INTERACTION_STATE_PLAN.md](../../docs/INTERACTION_STATE_PLAN.md) for the explicit `state` object in `app/Frontend/app.js` and how `loadTasks`, `refreshDashboard`, `renderPlanningView`, and `pomodoro` derive UI state from server responses.
 
 ## 4. M2 Defect Diagnosed and Fixed (Before / After)
-- **Defect:** Navigation event binding mismatch and notification route assertion failure on MVC navigation (`81b58b9`, `21fbc28`, and PR #5 recorded in `docs/AUDIT_AND_ROADMAP.md`).
-- **Before:** Clicking navigation/feature cards or asserting the notification route after navigation failed when the client route/event handler did not match the MVC controller route `/Notifications`.
-- **After:** Navigation event binding was corrected across shared MVC views and `taskmate.e2e.spec.js` verified `/Notifications` navigation, rendering, and preference persistence end-to-end without `pageerror` exceptions.
+- **Defect:** In the original Full Application SPA, `bindEvents()` registered listeners on optional plan-block controls that are absent from the original root markup. The first missing element caused a null-reference exception and stopped the rest of the event binding, including the `/` search shortcut.
+- **Before:** CI run [50330889050](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50330889050) showed browser E2E failures.
+- **Fix:** Commit [dc9179862d14d4e809146e6599541718d6651d16](https://github.com/mahmoudelsalmy/Student-Task-Manager/commit/dc9179862d14d4e809146e6599541718d6651d16) uses optional chaining when registering listeners for optional elements. It does not change the original HTML, CSS, or design.
+- **After:** Browser E2E passed in [50332762894](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50332762894) and [50333360158](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50333360158).
+
+## 5. Manual Evidence Still Required
+The automated browser checks are regression evidence, not a substitute for the team's own screenshots or manual accessibility review. Before submission, add dated artifacts under this folder:
+- `screenshots/desktop-full-application.png` — original root SPA at a desktop viewport.
+- `screenshots/mobile-full-application.png` — original root SPA at a narrow viewport.
+- `screenshots/j1-search-filter.png`, `j2-create-success.png`, `j3-update-status.png` — visible user journeys.
+- `accessibility/manual-keyboard-check.md` — actual Tab/Shift+Tab/Enter/Space/Escape and focus-order observations, including any defects found.
+
+Do not create empty or illustrative screenshots and do not mark manual checks complete until performed.
