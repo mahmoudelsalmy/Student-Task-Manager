@@ -44,6 +44,14 @@ This file separates work already implemented from proof that only the project te
 4. Keep automated CI output separate from manual local evidence.
 5. If a result is ambiguous, record what evidence is missing; do not guess a root cause.
 
+## D. Verified CI run on current main head
+
+- [x] CI completed successfully on 2026-12-18 for current main commit `105ce81f3117df73efe53808938d6e7e62710c3e`: [workflow run 50381182809](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50381182809).
+- [x] Restore, Release build, frontend/browser-test JavaScript syntax checks, and the .NET test suite passed.
+- [x] Playwright end-to-end suite passed across the configured Chromium, Firefox, and WebKit projects (the Playwright config defines all three projects).
+- [x] Browser evidence artifact uploaded: [taskmate-browser-evidence](https://api.github.com/repos/mahmoudelsalmy/Student-Task-Manager/actions/artifacts/17262699664/zip) (artifact ID `17262699664`, retained until 2027-01-17).
+- [ ] This successful run is on the current documentation head, not a final release tag; rerun after all remaining submission evidence and report/presentation updates.
+
 ## D. Existing automated baseline (not final release evidence)
 
 The previously verified CI run is [50338268996](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50338268996), on commit `fdafb762250bcb84f7860f97b2bad6e0b8c58412`. It reported 33/33 .NET tests and 5/5 Playwright tests passing. It predates the current documentation-only head and is not a CI result for a future final tag.
