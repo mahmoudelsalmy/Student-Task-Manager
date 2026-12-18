@@ -55,8 +55,9 @@ test("MVC registration opens the original SPA and completes the task lifecycle",
   await task.getByRole("button", { name: /Mark .* complete/ }).click();
   await expect(task).toHaveClass(/is-complete/);
 
-  page.once("dialog", dialog => dialog.accept());
   await task.getByRole("button", { name: "Delete " + taskTitle + " updated" }).click();
+  await expect(page.locator("#confirm-dialog")).toBeVisible();
+  await page.locator("#confirm-ok").click();
   await expect(page.locator(".task-row").filter({ hasText: taskTitle + " updated" })).toHaveCount(0);
   expect(pageErrors).toEqual([]);
 });
