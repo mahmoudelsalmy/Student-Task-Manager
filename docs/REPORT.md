@@ -4,7 +4,7 @@
 **Repository:** Student-Task-Manager
 
 ## 1. Scope and approved domain
-TaskMate supports university students organizing their own academic workload: courses, tasks, exams, study sessions, study plans, and reminders. The team reports that the instructor has approved the Education / Academic Productivity domain; attach the written approval or record the approval reference before final submission.
+TaskMate supports university students organizing their own academic workload: courses, tasks, exams, study sessions, study plans, and reminders. The project owner confirmed instructor approval for the Education / Academic Productivity domain on 2026-12-18. Attach the written approval or a verifiable reference before final submission.
 
 ### Required journeys
 - **J1 — Browse/discover:** An authenticated student opens the task workspace, searches by title, filters by status/category/priority/date, and pages through their own tasks. The browser calls `GET /api/tasks`; the API scopes results to the authenticated user.
@@ -54,7 +54,7 @@ A user reports that the notifications endpoint returned `200 OK` with an empty i
 ## 8. Limitations and next actions
 - SQLite is intended for local/single-instance use; production-scale multi-instance hosting would need a server database.
 - A manual local setup rehearsal, real screenshots, redacted HTTP/database evidence, and manual accessibility review must be attached.
-- Attach the instructor approval reference and complete the real team roster and individual contributions.
+- Attach the instructor approval reference and complete the real team roster and individual contributions. Manual test execution instructions are in [Manual Test Runbook](MANUAL_TEST_RUNBOOK.md).
 - Create/review the slide deck and rehearse each member's cross-layer explanation.
 - Do not claim these manual items are complete until the team performs them.
 
@@ -70,10 +70,11 @@ A user reports that the notifications endpoint returned `200 OK` with an empty i
 
 The implementation and automated checks are documented in the repository. Manual evidence must be produced by the team on its own machine and must not be inferred from automated CI:
 - [Final submission gate](FINAL_SUBMISSION_CHECKLIST.md)
+- [Manual test runbook](MANUAL_TEST_RUNBOOK.md)
 - [Local setup and restart records](../evidence/quality/)
 - [HTTP traces](../evidence/http/)
 - [Validation matrix](../evidence/validation/)
 - [Accessibility observations](../evidence/ui/)
 - [Security observations](../evidence/security/)
 
-The report's roster table remains intentionally unfilled until the team confirms the actual member names, student IDs, and contributions. The instructor approval statement is a team-reported confirmation; attach the actual approval message/document or a verifiable reference before submission.
+The report's roster table remains intentionally unfilled until the team confirms the actual member names, student IDs, and contributions. The instructor approval statement is confirmed by the project owner; attach the actual approval message/document or a verifiable reference before submission.
