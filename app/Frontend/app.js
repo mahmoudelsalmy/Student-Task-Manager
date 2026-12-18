@@ -561,16 +561,16 @@ async function deleteExam(exam){if(!await confirmAction({title:"Delete exam?",me
       const onCancel = () => { dialog.returnValue = "cancel"; dialog.close(); };
       dialog.returnValue = "cancel";
       dialog.addEventListener("close", onClose);
-      $("#confirm-cancel").addEventListener("click", onCancel);
+      $("#confirm-cancel")?.addEventListener("click", onCancel);
       dialog.showModal();
       $("#confirm-cancel").focus();
     });
   }
 
   function bindEvents() {
-    $("#login-tab").addEventListener("click", () => setAuthMode("login"));
-    $("#register-tab").addEventListener("click", () => setAuthMode("register"));
-    $("#auth-form").addEventListener("submit", async event => {
+    $("#login-tab")?.addEventListener("click", () => setAuthMode("login"));
+    $("#register-tab")?.addEventListener("click", () => setAuthMode("register"));
+    $("#auth-form")?.addEventListener("submit", async event => {
       event.preventDefault();
       const registering = state.authMode === "register";
       const button = $("#auth-submit");
@@ -597,14 +597,14 @@ async function deleteExam(exam){if(!await confirmAction({title:"Delete exam?",me
       }
     });
 
-    $("#logout-button").addEventListener("click", () => signOut());
-    $("#add-task-top").addEventListener("click", () => openTaskDialog());
-    $("#add-task-panel").addEventListener("click", () => openTaskDialog());
-    $("#empty-add").addEventListener("click", () => openTaskDialog());
-    $("#dialog-close").addEventListener("click", () => $("#task-dialog").close());
-    $("#dialog-cancel").addEventListener("click", () => $("#task-dialog").close());
-    $("#task-form").addEventListener("submit", saveTask);
-    $("#task-dialog").addEventListener("click", event => {
+    $("#logout-button")?.addEventListener("click", () => signOut());
+    $("#add-task-top")?.addEventListener("click", () => openTaskDialog());
+    $("#add-task-panel")?.addEventListener("click", () => openTaskDialog());
+    $("#empty-add")?.addEventListener("click", () => openTaskDialog());
+    $("#dialog-close")?.addEventListener("click", () => $("#task-dialog").close());
+    $("#dialog-cancel")?.addEventListener("click", () => $("#task-dialog").close());
+    $("#task-form")?.addEventListener("submit", saveTask);
+    $("#task-dialog")?.addEventListener("click", event => {
       if (event.target === $("#task-dialog")) $("#task-dialog").close();
     });
 
@@ -617,7 +617,7 @@ async function deleteExam(exam){if(!await confirmAction({title:"Delete exam?",me
       $("#main-content").focus({ preventScroll: true });
     }));
     $$("[data-theme-toggle]").forEach(button => button.addEventListener("click", () => applyTheme(currentTheme() === "dark" ? "light" : "dark", true)));
-    $("#password-toggle").addEventListener("click", () => {
+    $("#password-toggle")?.addEventListener("click", () => {
       const input = $("#auth-password");
       const show = input.type === "password";
       input.type = show ? "text" : "password";
@@ -625,23 +625,23 @@ async function deleteExam(exam){if(!await confirmAction({title:"Delete exam?",me
       $("#password-toggle").setAttribute("aria-label", show ? "Hide password" : "Show password");
       $("#password-toggle-icon").setAttribute("href", show ? "#i-eye-off" : "#i-eye");
     });
-    $("#sidebar-scrim").addEventListener("click", closeSidebar);
-    $("#exam-add").addEventListener("click",()=>examDialog());$("#exam-form").addEventListener("submit",saveExam);$("#exam-cancel").addEventListener("click",()=>$("#exam-dialog").close());$("#exam-close").addEventListener("click",()=>$("#exam-dialog").close());
-    $("#focus-start").addEventListener("click",()=>{const t=state.pomodoro;if(!t)return;if(!t.running){const now=Date.now();if(t.mode==="focus"&&!t.startedAtMs){t.startedAtMs=now;t.courseId=$("#focus-course").value;t.taskId=$("#focus-task").value;t.notes=$("#focus-notes").value;}t.runStartedAtMs=now;t.endsAtMs=now+t.remainingMs;t.running=true;saveTimer();paintTimer();}});
-    $("#focus-pause").addEventListener("click",()=>{const t=state.pomodoro;if(t?.running){const elapsed=Math.max(0,Math.floor((Date.now()-t.runStartedAtMs)/1000));t.activeSeconds+=t.mode==="focus"?elapsed:0;t.remainingMs=Math.max(0,t.endsAtMs-Date.now());t.running=false;t.endsAtMs=null;saveTimer();paintTimer();}});
-    $("#focus-reset").addEventListener("click",()=>{const count=state.pomodoro?.completedFocuses||0;state.pomodoro=freshTimer($("#focus-mode").value);state.pomodoro.completedFocuses=count;saveTimer();paintTimer();});
-    $("#focus-mode").addEventListener("change",()=>{if(state.pomodoro?.running){showToast("Pause the timer before changing session type.",true);$("#focus-mode").value=state.pomodoro.mode;return;}const count=state.pomodoro?.completedFocuses||0;state.pomodoro=freshTimer($("#focus-mode").value);state.pomodoro.completedFocuses=count;saveTimer();paintTimer();});
-    ["#focus-minutes","#short-break-minutes","#long-break-minutes"].forEach(sel=>$(sel).addEventListener("change",saveTimerPreferences));
-    $("#focus-course").addEventListener("change",()=>{if(state.pomodoro){state.pomodoro.courseId=$("#focus-course").value;saveTimer();}});
-    $("#focus-task").addEventListener("change",()=>{if(state.pomodoro){state.pomodoro.taskId=$("#focus-task").value;saveTimer();}});
-    $("#focus-notes").addEventListener("input",()=>{if(state.pomodoro){state.pomodoro.notes=$("#focus-notes").value;saveTimer();}});
-    $("#goal-form").addEventListener("submit",saveStudyGoal);
-$("#add-course").addEventListener("click",()=>courseDialog());$("#course-empty-add").addEventListener("click",()=>courseDialog());$("#course-form").addEventListener("submit",saveCourse);$("#course-cancel").addEventListener("click",()=>$("#course-dialog").close());
-    $("#planning-prev").addEventListener("click", () => { state.planningDate = state.view==="planner" ? new Date(state.planningDate.getFullYear(),state.planningDate.getMonth(),state.planningDate.getDate()-7) : new Date(state.planningDate.getFullYear(),state.planningDate.getMonth()-1,1); renderPlanningView(); });
-    $("#planning-next").addEventListener("click", () => { state.planningDate = state.view==="planner" ? new Date(state.planningDate.getFullYear(),state.planningDate.getMonth(),state.planningDate.getDate()+7) : new Date(state.planningDate.getFullYear(),state.planningDate.getMonth()+1,1); renderPlanningView(); });
-    $("#plan-block-add").addEventListener("click",()=>openPlanBlockDialog());$("#plan-block-form").addEventListener("submit",savePlanBlock);$("#plan-block-close").addEventListener("click",()=>$("#plan-block-dialog").close());$("#plan-block-cancel").addEventListener("click",()=>$("#plan-block-dialog").close());
+    $("#sidebar-scrim")?.addEventListener("click", closeSidebar);
+    $("#exam-add")?.addEventListener("click",()=>examDialog());$("#exam-form")?.addEventListener("submit",saveExam);$("#exam-cancel")?.addEventListener("click",()=>$("#exam-dialog").close());$("#exam-close")?.addEventListener("click",()=>$("#exam-dialog").close());
+    $("#focus-start")?.addEventListener("click",()=>{const t=state.pomodoro;if(!t)return;if(!t.running){const now=Date.now();if(t.mode==="focus"&&!t.startedAtMs){t.startedAtMs=now;t.courseId=$("#focus-course").value;t.taskId=$("#focus-task").value;t.notes=$("#focus-notes").value;}t.runStartedAtMs=now;t.endsAtMs=now+t.remainingMs;t.running=true;saveTimer();paintTimer();}});
+    $("#focus-pause")?.addEventListener("click",()=>{const t=state.pomodoro;if(t?.running){const elapsed=Math.max(0,Math.floor((Date.now()-t.runStartedAtMs)/1000));t.activeSeconds+=t.mode==="focus"?elapsed:0;t.remainingMs=Math.max(0,t.endsAtMs-Date.now());t.running=false;t.endsAtMs=null;saveTimer();paintTimer();}});
+    $("#focus-reset")?.addEventListener("click",()=>{const count=state.pomodoro?.completedFocuses||0;state.pomodoro=freshTimer($("#focus-mode").value);state.pomodoro.completedFocuses=count;saveTimer();paintTimer();});
+    $("#focus-mode")?.addEventListener("change",()=>{if(state.pomodoro?.running){showToast("Pause the timer before changing session type.",true);$("#focus-mode").value=state.pomodoro.mode;return;}const count=state.pomodoro?.completedFocuses||0;state.pomodoro=freshTimer($("#focus-mode").value);state.pomodoro.completedFocuses=count;saveTimer();paintTimer();});
+    ["#focus-minutes","#short-break-minutes","#long-break-minutes"].forEach(sel=>$(sel)?.addEventListener("change",saveTimerPreferences));
+    $("#focus-course")?.addEventListener("change",()=>{if(state.pomodoro){state.pomodoro.courseId=$("#focus-course").value;saveTimer();}});
+    $("#focus-task")?.addEventListener("change",()=>{if(state.pomodoro){state.pomodoro.taskId=$("#focus-task").value;saveTimer();}});
+    $("#focus-notes")?.addEventListener("input",()=>{if(state.pomodoro){state.pomodoro.notes=$("#focus-notes").value;saveTimer();}});
+    $("#goal-form")?.addEventListener("submit",saveStudyGoal);
+$("#add-course")?.addEventListener("click",()=>courseDialog());$("#course-empty-add")?.addEventListener("click",()=>courseDialog());$("#course-form")?.addEventListener("submit",saveCourse);$("#course-cancel")?.addEventListener("click",()=>$("#course-dialog").close());
+    $("#planning-prev")?.addEventListener("click", () => { state.planningDate = state.view==="planner" ? new Date(state.planningDate.getFullYear(),state.planningDate.getMonth(),state.planningDate.getDate()-7) : new Date(state.planningDate.getFullYear(),state.planningDate.getMonth()-1,1); renderPlanningView(); });
+    $("#planning-next")?.addEventListener("click", () => { state.planningDate = state.view==="planner" ? new Date(state.planningDate.getFullYear(),state.planningDate.getMonth(),state.planningDate.getDate()+7) : new Date(state.planningDate.getFullYear(),state.planningDate.getMonth()+1,1); renderPlanningView(); });
+    $("#plan-block-add")?.addEventListener("click",()=>openPlanBlockDialog());$("#plan-block-form")?.addEventListener("submit",savePlanBlock);$("#plan-block-close")?.addEventListener("click",()=>$("#plan-block-dialog").close());$("#plan-block-cancel")?.addEventListener("click",()=>$("#plan-block-dialog").close());
     ["#status-filter", "#category-filter", "#priority-filter"].forEach(selector => {
-      $(selector).addEventListener("change", () => {
+      $(selector)?.addEventListener("change", () => {
         state.view = "all";
         state.page = 1;
         activateView("all");
@@ -649,21 +649,21 @@ $("#add-course").addEventListener("click",()=>courseDialog());$("#course-empty-a
         loadTasks();
       });
     });
-    $("#task-search").addEventListener("input", () => {
+    $("#task-search")?.addEventListener("input", () => {
       state.page = 1;
       clearTimeout(state.searchTimer);
       state.searchTimer = setTimeout(loadTasks, 220);
     });
-    $("#clear-filters").addEventListener("click", () => {
+    $("#clear-filters")?.addEventListener("click", () => {
       $("#status-filter").value = "";
       $("#category-filter").value = "";
       $("#priority-filter").value = "";
       $("#task-search").value = "";
       setView("all");
     });
-    $("#page-prev").addEventListener("click", () => { if (state.page > 1) { state.page -= 1; loadTasks(); } });
-    $("#page-next").addEventListener("click", () => { if (state.page < state.totalPages) { state.page += 1; loadTasks(); } });
-    $("#mobile-menu").addEventListener("click", () => ($("#sidebar").classList.contains("open") ? closeSidebar() : openSidebar()));
+    $("#page-prev")?.addEventListener("click", () => { if (state.page > 1) { state.page -= 1; loadTasks(); } });
+    $("#page-next")?.addEventListener("click", () => { if (state.page < state.totalPages) { state.page += 1; loadTasks(); } });
+    $("#mobile-menu")?.addEventListener("click", () => ($("#sidebar").classList.contains("open") ? closeSidebar() : openSidebar()));
     document.addEventListener("keydown", event => {
       if (event.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) && !$("#task-dialog").open) {
         event.preventDefault();
