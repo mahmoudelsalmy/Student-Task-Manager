@@ -100,10 +100,15 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
         Assert.Equal("/Tasks", loginJson.RootElement.GetProperty("returnUrl").GetString());
 
         var protectedPage = await _client.GetAsync("/Tasks");
-        Assert.Equal(HttpStatusCode.OK, protectedPage.StatusCode);
-        var protectedHtml = await protectedPage.Content.ReadAsStringAsync();
-        Assert.Contains("data-requires-auth=\"true\"", protectedHtml);
-        Assert.Contains("data-server-authenticated=\"true\"", protectedHtml);
+        Assert.Equal(HttpStatusCode.Redirect, protectedPage.StatusCode);
+        Assert.Equal("/", protectedPage.Headers.Location?.OriginalString);
+
+        // Compatibility routes resolve into the single original application UI.
+        var protectedDashboard = await _client.GetAsync("/");
+        Assert.Equal(HttpStatusCode.OK, protectedDashboard.StatusCode);
+        var protectedHtml = await protectedDashboard.Content.ReadAsStringAsync();
+        Assert.Contains("id=\"auth-view\"", protectedHtml);
+        Assert.Contains("id=\"app-view\"", protectedHtml);
 
         // The root serves the original token-based frontend; MVC cookie state
         // remains isolated to the compatibility routes.
@@ -179,7 +184,8 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
         Assert.Equal("/Courses", payload.RootElement.GetProperty("returnUrl").GetString());
 
         var protectedPage = await _client.GetAsync("/Courses");
-        Assert.Equal(HttpStatusCode.OK, protectedPage.StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, protectedPage.StatusCode);
+        Assert.Equal("/", protectedPage.Headers.Location?.OriginalString);
 
         var accessToken = await _client.GetAsync("/Account/AccessToken");
         Assert.Equal(HttpStatusCode.OK, accessToken.StatusCode);
