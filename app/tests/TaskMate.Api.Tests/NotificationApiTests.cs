@@ -3,8 +3,9 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
-using TaskMate.Api.Data;
-using TaskMate.Api.Services;
+using TaskMate.Infrastructure.Data;
+using TaskMate.Application.Interfaces;
+using TaskMate.Infrastructure.Services;
 using Xunit;
 
 namespace TaskMate.Api.Tests;

@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/tokens.css">
   <link rel="stylesheet" href="/styles.css">
   <script src="/theme-init.js"></script>
-  <script src="/app.js" defer></script>
+  <script src="/app.js?v=20261215.1" defer></script>
 </head>
 <body>
   <!-- Icon sprite: one source of truth for every icon in the app. -->
@@ -62,7 +62,7 @@
       <p class="aside-footer">Built for university students.</p>
     </section>
 
-    <main class="auth-main" id="auth-main">
+    <main class="auth-main" id="auth-main" tabindex="-1">
       <div class="auth-mobile-brand brand">
         <span class="brand-mark" aria-hidden="true">t</span><span class="brand-word">taskmate</span>
       </div>
@@ -131,6 +131,7 @@
         <div class="nav-group" role="group" aria-labelledby="nav-h-focus">
           <div class="nav-heading" id="nav-h-focus">Focus</div>
           <button class="nav-link" type="button" data-view="study"><svg class="icon" aria-hidden="true"><use href="#i-timer"/></svg><span class="nav-label">Focus timer</span></button>
+          <button class="nav-link" type="button" data-view="notifications"><svg class="icon" aria-hidden="true"><use href="#i-upcoming"/></svg><span class="nav-label">Notifications</span><span id="nav-unread" class="nav-count">0</span></button>
         </div>
       </nav>
 
@@ -186,7 +187,7 @@
         </section>
 
         <section id="planning-panel" class="panel hidden" aria-live="polite" aria-labelledby="planning-heading">
-          <div class="panel-heading"><div><span class="section-kicker" id="planning-kicker">PLAN AHEAD</span><h2 id="planning-heading">Calendar</h2><p id="planning-description">See your deadlines in one place.</p></div><div class="planning-controls"><button id="planning-prev" class="page-button" type="button" aria-label="Previous period">←</button><span id="planning-period"></span><button id="planning-next" class="page-button" type="button" aria-label="Next period">→</button></div></div>
+          <div class="panel-heading"><div><span class="section-kicker" id="planning-kicker">PLAN AHEAD</span><h2 id="planning-heading">Calendar</h2><p id="planning-description">See your deadlines in one place.</p></div><div class="planning-controls"><button id="plan-block-add" class="button button-outline button-small hidden" type="button">Plan a study block</button><button id="planning-prev" class="page-button" type="button" aria-label="Previous period">←</button><span id="planning-period"></span><button id="planning-next" class="page-button" type="button" aria-label="Next period">→</button></div></div>
           <div id="planning-content"></div>
         </section>
 
@@ -212,6 +213,17 @@
             </section>
             <section class="study-history" aria-labelledby="history-heading"><h3 id="history-heading">Recent sessions</h3><div id="study-history-list" class="study-history-list"></div></section>
           </div>
+        </section>
+
+        <section id="notifications-panel" class="panel hidden" aria-labelledby="notifications-heading">
+          <div class="panel-heading"><div><h2 id="notifications-heading">Notifications <span id="notification-unread" class="heading-count">0 unread</span></h2><p>Task and exam reminders for your workspace.</p></div><button id="notifications-read-all" class="button button-outline button-small" type="button">Mark all as read</button></div>
+          <form id="notification-preferences" class="goal-form notification-preferences">
+            <label><input id="task-reminders-enabled" type="checkbox"> Task reminders</label>
+            <label><input id="exam-reminders-enabled" type="checkbox"> Exam reminders</label>
+            <button class="button button-outline button-small" type="submit">Save preferences</button>
+          </form>
+          <div id="notification-list" class="notification-list" aria-live="polite"></div>
+          <p id="notification-empty" class="empty-state hidden">You’re all caught up.</p>
         </section>
 
         <section class="tasks-panel panel" aria-labelledby="tasks-heading">
@@ -286,6 +298,18 @@
       </div>
       <div id="course-form-message" class="form-message" role="alert" hidden></div>
       <div class="dialog-actions"><button id="course-cancel" class="button button-quiet" type="button">Cancel</button><button class="button button-primary" type="submit">Save course</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="plan-block-dialog" class="dialog" aria-labelledby="plan-block-title">
+    <form id="plan-block-form" class="dialog-form">
+      <div class="dialog-heading"><div><span class="section-kicker">STUDY PLANNER</span><h2 id="plan-block-title">Plan a study block</h2></div><button id="plan-block-close" class="icon-button" type="button" aria-label="Close dialog">×</button></div>
+      <input id="plan-block-id" type="hidden">
+      <label class="field">Title<input id="plan-block-name" required minlength="2" maxlength="160" autocomplete="off"></label>
+      <div class="dialog-fields"><label class="field">Start time<input id="plan-block-date" type="datetime-local" required></label><label class="field">Duration in minutes<input id="plan-block-duration" type="number" min="5" max="720" step="5" value="60" required></label></div>
+      <div class="dialog-fields"><label class="field">Course<select id="plan-block-course"><option value="">No course</option></select></label><label class="field">Related task<select id="plan-block-task"><option value="">No task</option></select></label></div>
+      <p id="plan-block-message" class="form-message" role="alert"></p>
+      <div class="dialog-actions"><button id="plan-block-cancel" class="button button-outline" type="button">Cancel</button><button class="button button-primary" type="submit">Save study block</button></div>
     </form>
   </dialog>
 

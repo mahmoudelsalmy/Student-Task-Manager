@@ -373,3 +373,50 @@ select { appearance: auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+.notification-preferences {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin: 20px 0;
+}
+
+.notification-preferences label {
+  align-items: center;
+  display: inline-flex;
+  gap: 8px;
+}
+
+.notification-list {
+  display: grid;
+  gap: 12px;
+}
+
+.notification-card {
+  background: var(--surface-raised, var(--surface));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 14px);
+  padding: 16px;
+}
+
+.notification-card.is-unread {
+  border-inline-start: 3px solid var(--primary);
+}
+
+.notification-heading {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  justify-content: space-between;
+}
+
+.notification-heading h3 { font-size: 1rem; margin: 0; }
+.notification-heading time { color: var(--text-3); font-size: .85rem; }
+.notification-card p { color: var(--text-2); margin: 8px 0 12px; }
+.notification-card a { display: inline-block; margin-inline-start: 12px; }
+
+@media (max-width: 640px) {
+  .notification-preferences { align-items: flex-start; flex-direction: column; }
+  .notification-preferences button { width: 100%; }
+}

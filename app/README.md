@@ -35,11 +35,11 @@ The frontend uses browser APIs and has no JavaScript package dependencies.
 From the repository root:
 
 ```powershell
-dotnet restore app/backend/TaskMate.Web/TaskMate.Web.csproj
-dotnet run --project app/backend/TaskMate.Web/TaskMate.Web.csproj
+dotnet restore app/src/TaskMate.Web/TaskMate.Web.csproj
+dotnet run --project app/src/TaskMate.Web/TaskMate.Web.csproj
 ```
 
-Or run `app/scripts/run.ps1` on Windows or `sh app/scripts/run.sh` on macOS/Linux. The launch profile listens at **http://localhost:5117**. Open the address, create an account, and add your first task. The database is created at `app/backend/TaskMate.Web/App_Data/taskmate.db` on first startup.
+Or run `app/scripts/run.ps1` on Windows or `sh app/scripts/run.sh` on macOS/Linux. The launch profile listens at **http://localhost:5117**. Open the address, create an account, and add your first task. The database is created at `app/src/TaskMate.Web/App_Data/taskmate.db` on first startup.
 
 The development JWT signing key in `appsettings.json` is for local use only. Production startup refuses to use it. Set a unique key of at least 32 bytes before starting in Production:
 
@@ -47,7 +47,7 @@ The development JWT signing key in `appsettings.json` is for local use only. Pro
 $env:Authentication__Jwt__SigningKey = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
 $env:ASPNETCORE_ENVIRONMENT = "Production"
 $env:ASPNETCORE_URLS = "http://localhost:8080"
-dotnet run --no-launch-profile --project app/backend/TaskMate.Web/TaskMate.Web.csproj
+dotnet run --no-launch-profile --project app/src/TaskMate.Web/TaskMate.Web.csproj
 ```
 
 For bash:
@@ -56,7 +56,7 @@ For bash:
 export Authentication__Jwt__SigningKey="$(openssl rand -base64 48)"
 export ASPNETCORE_ENVIRONMENT=Production
 export ASPNETCORE_URLS=http://localhost:8080
-dotnet run --no-launch-profile --project app/backend/TaskMate.Web/TaskMate.Web.csproj
+dotnet run --no-launch-profile --project app/src/TaskMate.Web/TaskMate.Web.csproj
 ```
 
 Set `ConnectionStrings__DefaultConnection` to change the SQLite location. Relative paths resolve from the API content directory. Keep the database on durable storage and back it up before upgrades. SQLite here is intended for local use or a single app instance. Use a server database and its EF provider for horizontally scaled deployments.
@@ -69,21 +69,21 @@ From the `app` directory:
 dotnet test TaskMate.slnx --configuration Release
 ```
 
-The xUnit suite covers password hashing and verification, malformed password hashes, task text normalization, timestamps, authentication, task and course ownership, course validation, optional task-course links including deletion behavior, study-session API behavior, exams, study goals, and saved study-plan ownership and reference validation. Playwright browser tests cover the MVC workflows and the retained legacy entry point. Run them from `app/tests/TaskMate.Browser.Tests/` with `npm install`, `npx playwright install chromium`, and `npm test`. GitHub Actions runs restore, build, JavaScript syntax checks, the .NET suite, and the Chromium browser suite for changes under `app/`.
+The xUnit suite covers password hashing and verification, malformed password hashes, task text normalization, timestamps, authentication, task and course ownership, course validation, optional task-course links including deletion behavior, study-session API behavior, exams, study goals, notifications, and saved study-plan ownership and reference validation. Playwright covers the original frontend at `/`, account registration, task/course/exam workflows, the compatibility MVC routes, and API health. Run it from `app/tests/TaskMate.Browser.Tests/` with `npm install`, `npx playwright install chromium`, and `npm test`. GitHub Actions runs restore, build, JavaScript syntax checks, the .NET suite, and the Chromium browser suite for changes under `app/`.
 
 ## Database migrations
 
-The app runs EF Core `Database.Migrate()` on startup. Versioned migrations are in `app/backend/TaskMate.Web/Data/Migrations/`; `app/database/schema.sql` describes a fresh database at the latest migration. Back up the database file before upgrading an existing deployment. The automatic startup migrator does not create a backup for you. To manage migrations manually, install EF CLI and run from the repository root:
+The app runs EF Core `Database.Migrate()` on startup. Versioned migrations are in `app/src/TaskMate.Infrastructure/Data/Migrations/`; `app/database/schema.sql` describes a fresh database at the latest migration. Back up the database file before upgrading an existing deployment. The automatic startup migrator does not create a backup for you. To manage migrations manually, install EF CLI and run from the repository root:
 
 ```powershell
 dotnet tool install --global dotnet-ef --version 10.0.13
-dotnet ef database update --project app/backend/TaskMate.Web/TaskMate.Web.csproj
+dotnet ef database update --project app/src/TaskMate.Web/TaskMate.Web.csproj
 ```
 
 `app/database/schema.sql` initializes a fresh SQLite database at the latest migration, for example:
 
 ```powershell
-sqlite3 app/backend/TaskMate.Web/App_Data/taskmate.db ".read app/database/schema.sql"
+sqlite3 app/src/TaskMate.Web/App_Data/taskmate.db ".read app/database/schema.sql"
 ```
 
 SQLite does not support EF Core's idempotent migration scripts. Use the app's migrator or `dotnet ef database update` for an existing database.
@@ -232,19 +232,12 @@ The app listens on port 8080 inside the container. Compose publishes host port 8
 ```text
 Student-Task-Manager/
 ├── app/
-│   ├── backend/TaskMate.Web/
-│   │   ├── Contracts/        # Request, response, and query DTOs
-│   │   ├── Controllers/
-│   │   │   ├── API/          # JSON API endpoints
-│   │   │   └── MVC/          # Razor page controllers and MVC auth defaults
-│   │   ├── Data/Migrations/  # EF Core context, factory, and migrations
-│   │   ├── Domain/           # Entities and enums
-│   │   ├── Repositories/     # Data access
-│   │   ├── Services/         # Application and authentication services
-│   │   ├── Views/            # Razor views and shared layout
-│   │   ├── Program.cs
-│   │   └── TaskMate.Web.csproj
-│   ├── Frontend/             # Source HTML, CSS, JavaScript, and fonts
+│   ├── src/
+│   │   ├── TaskMate.Core/           # Domain entities and enums
+│   │   ├── TaskMate.Application/    # DTOs, service contracts, and use cases
+│   │   ├── TaskMate.Infrastructure/# EF Core, repositories, and integrations
+│   │   └── TaskMate.Web/            # MVC/API host and compatibility views
+│   ├── Frontend/             # Original HTML, CSS, JavaScript, and fonts
 │   ├── database/schema.sql   # SQL for the latest migration
 │   ├── scripts/              # Local run helpers
 │   ├── tests/                # .NET and Playwright tests
@@ -259,3 +252,16 @@ Student-Task-Manager/
 ## License
 
 No license has been selected for this repository yet. Add one before redistributing the project.
+
+
+## Course submission clarification (Fall 2026)
+
+The root README and docs/REQUIREMENTS_TRACEABILITY.md are the current course-facing source of truth for the CSE362c / CSE5531 submission. The primary application UI is the original same-origin frontend at /; /legacy redirects to /. MVC authentication and protected compatibility routes are not a separate primary dashboard. Older paragraphs in this file that describe MVC pages as the primary workflow or the original interface as a retained legacy app are historical and should not be used to explain the current routing.
+
+For the complete J1–J3 browser → HTTP → server validation/logic → SQLite → response → UI journeys, milestone readiness, diagnosis case and evidence structure, see:
+- ../README.md
+- ../docs/REQUIREMENTS_TRACEABILITY.md
+- ../docs/DIAGNOSIS_CASE.md
+- ../evidence/README.md
+
+Do not claim visual, accessibility, cross-browser, or production deployment verification unless the corresponding reproducible evidence has actually been captured. The course does not require production hosting.

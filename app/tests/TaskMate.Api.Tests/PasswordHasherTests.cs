@@ -1,5 +1,6 @@
 using Xunit;
-using TaskMate.Api.Services;
+using TaskMate.Application.Interfaces;
+using TaskMate.Infrastructure.Services;
 
 namespace TaskMate.Api.Tests;
 

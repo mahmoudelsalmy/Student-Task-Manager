@@ -1,76 +1,98 @@
-# TaskMate
+# TaskMate — Student Academic ServiceHub
 
-TaskMate is a student productivity application for managing academic tasks, courses, exams, deadlines, and study time.
+TaskMate is a small full-stack service application in the **education / academic productivity** domain. It helps university students discover, create, review, update, and organize academic tasks, courses, exams, study plans, focus sessions, and reminders.
 
-The application is hosted by **ASP.NET Core 10 MVC + Web API**. Razor pages provide the primary MVC workflow, while the original same-origin JavaScript application is retained at `/legacy` for continuity and comparison.
+The original same-origin TaskMate frontend is the primary user interface at /. ASP.NET Core hosts the frontend assets and JSON API. Razor MVC endpoints remain for authentication and compatibility; /legacy redirects to the same primary frontend. There is one application UI, not a second redesigned dashboard.
+
+## Course journeys (J1–J3)
+
+### J1 — Browse / discover
+1. Sign in and open the task list.
+2. Search by title and filter by status, category, priority, or due-date range.
+3. The browser sends an authenticated GET /api/tasks request with query parameters.
+4. The server validates filters, scopes results to the signed-in owner, and reads from SQLite.
+5. The paginated response updates the visible task list and empty state.
+
+### J2 — Create / submit
+1. Open the labeled task form and enter a title and optional details.
+2. The browser sends POST /api/tasks with the bearer token.
+3. The server validates the request and verifies that any selected course belongs to the current user.
+4. EF Core saves the task to SQLite.
+5. The API returns 201 Created; the frontend refreshes and displays the saved task.
+
+### J3 — Review / update
+1. Open an existing task, edit its details, change its status, or delete it.
+2. The browser sends GET, PUT, or DELETE /api/tasks/{id}.
+3. The server authenticates the user, checks ownership, validates changes, and updates/deletes the stored record.
+4. The response is reflected in the task list. A different user cannot read or update the task.
 
 ## Features
-
-- Account registration and sign-in with an MVC authentication cookie and JWT bearer authentication for API requests.
-- User-scoped task management with create, edit, delete, status updates, title search, filters, and pagination.
-- Course management and optional task-course relationships.
-- Exam scheduling with course, date/time, duration, location, and notes.
-- Dashboard totals for tasks, completion, upcoming deadlines, and overdue work.
-- Monthly calendar combining task deadlines and exams.
-- Kanban board with persisted task status updates.
-- Seven-day study planner with deadlines, suggested study minutes, and saved study blocks linked to courses or tasks.
-- Pomodoro focus timer, completed-session history, weekly/monthly study totals, and editable weekly study goals.
-- Light/dark theme preference, responsive layouts, and a retained legacy interface at `/legacy`.
+- Account registration and sign-in.
+- User-scoped task CRUD, search, filters, pagination, status and priority.
+- Course management and course-task relationships.
+- Exam scheduling and monthly calendar.
+- Kanban status board and seven-day study planner with saved blocks.
+- Pomodoro focus sessions and weekly study goals.
+- In-app notifications and persistent task/exam reminders.
+- Responsive frontend, light/dark theme, keyboard-friendly controls.
 
 ## Technology
+- .NET 10 / ASP.NET Core MVC + Web API
+- Entity Framework Core 10 + SQLite
+- JWT bearer authentication; separate MVC cookie for compatibility routes
+- HTML, CSS, vanilla JavaScript
+- xUnit and Playwright / Chromium
 
-- .NET 10 / ASP.NET Core MVC and Web API
-- Entity Framework Core 10 with SQLite
-- JWT bearer authentication plus a separate MVC cookie
-- HTML, CSS, and vanilla JavaScript
-- xUnit integration tests and Playwright browser end-to-end tests
+## Prerequisites
+- .NET SDK 10.0 or later
+- Node.js 20+ and npm (only for Playwright browser tests)
+- Chromium installed through Playwright for browser tests
 
 ## Run locally
-
-Requirements: .NET SDK 10.0 or later.
-
-From `app/`:
+From the repository root:
 
 ```powershell
-dotnet restore TaskMate.slnx
-dotnet run --project backend/TaskMate.Web/TaskMate.Web.csproj
+dotnet restore app/TaskMate.slnx
+dotnet run --project app/src/TaskMate.Web/TaskMate.Web.csproj
 ```
 
-The default launch profile listens at `http://localhost:5117`. The application applies EF Core migrations on startup and creates its SQLite database under `backend/TaskMate.Web/App_Data/`.
+Open http://localhost:5117 (or the URL printed by ASP.NET Core). On first start, EF Core applies migrations and SQLite creates the database under app/src/TaskMate.Web/App_Data/.
 
-Production requires a unique JWT signing key of at least 32 bytes and an explicit `AllowedHosts` value. Configure secrets through environment variables; never commit production secrets. See [app/README.md](app/README.md) for configuration, API routes, migrations, backups, and Docker deployment.
+The checked-in JWT key is for local development only. For Production, provide a unique signing key of at least 32 bytes and a specific AllowedHosts value using environment variables. Never commit real credentials or tokens.
 
-## Test
-
-From `app/`, run the .NET unit and integration suite:
+## Tests
+From the repository root:
 
 ```powershell
-dotnet test TaskMate.slnx --configuration Release
+dotnet test app/TaskMate.slnx --configuration Release
 ```
 
-Run the Playwright suite from `app/tests/TaskMate.Browser.Tests/`:
+Browser tests:
 
 ```powershell
-npm install
+Set-Location app/tests/TaskMate.Browser.Tests
+npm ci
 npx playwright install chromium
 npm test
 ```
 
-GitHub Actions runs restore, build, JavaScript syntax checks, the .NET suite, and Chromium browser tests. Browser coverage includes registration/logout, task/course/exam workflows, calendar filtering, Kanban updates, linked study blocks, weekly goals, focus timer persistence, protected MVC routes, and legacy/API availability.
+GitHub Actions workflow: .github/workflows/taskmate-ci.yml.
 
 ## Repository map
+- app/Frontend/ — primary original HTML/CSS/JavaScript frontend.
+- app/src/TaskMate.Web/ — ASP.NET Core host, API controllers, MVC compatibility/auth routes.
+- app/src/TaskMate.Core/ — domain entities and enums.
+- app/src/TaskMate.Application/ — DTOs, contracts and use cases.
+- app/src/TaskMate.Infrastructure/ — EF Core context, SQLite migrations and repositories.
+- app/tests/TaskMate.Api.Tests/ — unit and API integration tests.
+- app/tests/TaskMate.Browser.Tests/ — Playwright end-to-end tests.
+- docs/ — scope, specification, diagnosis and course traceability.
+- evidence/ — reproducible course evidence, added only after checks are performed.
 
-- `app/backend/TaskMate.Web/` — MVC host, API controllers, contracts, data model, services, repositories, and migrations.
-- `app/Frontend/` — legacy SPA assets and shared MVC JavaScript/CSS assets.
-- `app/tests/TaskMate.Api.Tests/` — xUnit unit and API integration tests.
-- `app/tests/TaskMate.Browser.Tests/` — Playwright end-to-end tests.
-- `app/database/schema.sql` — SQL for a fresh SQLite database at the latest migration.
-- `docs/` — project scope, specification, audit, and roadmap.
+## Evidence and submission
+See docs/REQUIREMENTS_TRACEABILITY.md, docs/DIAGNOSIS_CASE.md, docs/FINAL_REPORT.md, docs/DEMO_SCRIPT.md, docs/TEAM_AND_APPROVAL.md, and evidence/README.md.
+
+The project must not be described as fully course-verified until the team has captured actual UI, HTTP, database, quality and security evidence, attached the official team roster/domain approval, rehearsed setup from a clean checkout, and prepared the report, presentation, demo script and final tag.
 
 ## Current limitations
-
-Task subtasks/recurrence/attachments, richer dashboard analytics, profile/settings pages, automated backup/restore, and a production deployment smoke test are not implemented. In-app task/exam reminders and the notification inbox are implemented. SQLite is intended for local use or a single application instance. No production deployment has been verified.
-
-## License
-
-No license has been selected for this repository yet.
+SQLite is intended for local/single-instance use. Subtasks, recurring tasks, attachments, richer analytics, profile editing and automated backup/restore are not included in the current scope. No production hosting is required by the course and none is claimed.

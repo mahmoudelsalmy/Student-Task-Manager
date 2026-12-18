@@ -98,6 +98,7 @@
   }
 
   function showAuth() {
+    $(".skip-link").setAttribute("href", "#auth-main");
     $("#auth-view").classList.remove("hidden");
     $("#app-view").classList.add("hidden");
     $("#auth-email").value = "";
@@ -144,6 +145,7 @@
     state.user = payload.user;
     initializeTimer();
     sessionStorage.setItem("taskmate.accessToken", payload.accessToken);
+    $(".skip-link").setAttribute("href", "#main-content");
     $("#auth-view").classList.add("hidden");
     $("#app-view").classList.remove("hidden");
     $("#profile-name").textContent = payload.user.name;
@@ -468,11 +470,82 @@ function renderExam(exam){const card=document.createElement("article");card.clas
 function examDialog(exam){$("#exam-form").reset();$("#exam-id").value=exam?.id||"";$("#exam-dialog-title").textContent=exam?"Edit exam":"Add an exam";$("#exam-title").value=exam?.title||"";$("#exam-description").value=exam?.description||"";$("#exam-date").value=exam?localDateTimeValue(exam.scheduledAtUtc):"";$("#exam-duration").value=exam?.durationMinutes||120;$("#exam-location").value=exam?.location||"";$("#exam-course").replaceChildren(new Option("No course",""),...state.courses.map(c=>new Option(c.code?c.name+" ("+c.code+")":c.name,c.id)));$("#exam-course").value=exam?.courseId||"";setMessage($("#exam-form-message"));$("#exam-dialog").showModal();}
 async function saveExam(event){event.preventDefault();const id=$("#exam-id").value;const time=$("#exam-date").value;const body={title:$("#exam-title").value.trim(),description:$("#exam-description").value.trim()||null,scheduledAtUtc:new Date(time).toISOString(),durationMinutes:Number($("#exam-duration").value),courseId:$("#exam-course").value||null,location:$("#exam-location").value.trim()||null};try{await api(id?"/api/exams/"+id:"/api/exams",{method:id?"PUT":"POST",body:JSON.stringify(body)});$("#exam-dialog").close();await loadExamList();showToast("Exam saved.");}catch(e){setMessage($("#exam-form-message"),e.message);}}
 async function deleteExam(exam){if(!await confirmAction({title:"Delete exam?",message:"“"+exam.title+"” will be permanently deleted."}))return;try{await api("/api/exams/"+exam.id,{method:"DELETE"});await loadExamList();showToast("Exam deleted.");}catch(e){showToast(e.message,true);}}
+
+  async function openNotifications() {
+    activateView("notifications");
+    await Promise.all([loadNotifications(), loadNotificationPreferences()]);
+  }
+
+  async function loadNotifications() {
+    try {
+      const inbox = await api("/api/notifications?limit=100");
+      $("#notification-unread").textContent = `${inbox.unreadCount} unread`;
+      $("#nav-unread").textContent = inbox.unreadCount;
+      const list = $("#notification-list");
+      list.replaceChildren();
+      $("#notification-empty").classList.toggle("hidden", inbox.items.length > 0);
+      for (const item of inbox.items) {
+        const card = document.createElement("article");
+        card.className = `notification-card${item.readAtUtc ? " is-read" : " is-unread"}`;
+        const heading = document.createElement("div");
+        heading.className = "notification-heading";
+        const title = document.createElement("h3");
+        title.textContent = item.title;
+        const time = document.createElement("time");
+        time.dateTime = item.createdAtUtc;
+        time.textContent = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(item.createdAtUtc));
+        heading.append(title, time);
+        const message = document.createElement("p");
+        message.textContent = item.message;
+        card.append(heading, message);
+        if (!item.readAtUtc) {
+          const read = document.createElement("button");
+          read.className = "button button-quiet button-small";
+          read.type = "button";
+          read.textContent = "Mark as read";
+          read.addEventListener("click", async () => {
+            try { await api(`/api/notifications/${item.id}/read`, { method: "POST" }); await loadNotifications(); }
+            catch (error) { showToast(error.message, true); }
+          });
+          card.append(read);
+        }
+        if (item.linkUrl?.startsWith("/")) {
+          const link = document.createElement("a");
+          link.href = item.linkUrl;
+          link.textContent = "Open related item";
+          card.append(link);
+        }
+        list.append(card);
+      }
+    } catch (error) { showToast(error.message, true); }
+  }
+
+  async function loadNotificationPreferences() {
+    try {
+      const preferences = await api("/api/notifications/preferences");
+      $("#task-reminders-enabled").checked = preferences.taskRemindersEnabled;
+      $("#exam-reminders-enabled").checked = preferences.examRemindersEnabled;
+    } catch (error) { showToast(error.message, true); }
+  }
+
+  async function saveNotificationPreferences(event) {
+    event.preventDefault();
+    try {
+      await api("/api/notifications/preferences", {
+        method: "PUT",
+        body: JSON.stringify({
+          taskRemindersEnabled: $("#task-reminders-enabled").checked,
+          examRemindersEnabled: $("#exam-reminders-enabled").checked,
+        }),
+      });
+      showToast("Reminder preferences saved.");
+    } catch (error) { showToast(error.message, true); }
+  }
   // One registry describes which panels each view shows. Previously every view
   // opener hid/showed the panels by hand, and a missed line left stale panels visible.
   const PANELS = {
     welcome: ".welcome-row", stats: ".stats-grid", tasks: ".tasks-panel", courses: "#courses-panel",
-    planning: "#planning-panel", exams: "#exams-panel", study: "#study-panel",
+    planning: "#planning-panel", exams: "#exams-panel", study: "#study-panel", notifications: "#notifications-panel",
   };
   const VIEWS = {
     all: { title: "My tasks", show: ["welcome", "stats", "tasks"] },
@@ -484,6 +557,7 @@ async function deleteExam(exam){if(!await confirmAction({title:"Delete exam?",me
     courses: { title: "Courses", show: ["courses"] },
     exams: { title: "Exams", show: ["exams"] },
     study: { title: "Focus timer", show: ["study"] },
+    notifications: { title: "Notifications", show: ["notifications"] },
   };
 
   function activateView(view) {
@@ -509,9 +583,11 @@ async function deleteExam(exam){if(!await confirmAction({title:"Delete exam?",me
     if (["calendar", "kanban", "planner"].includes(view)) {
       $("#planning-prev").classList.toggle("hidden", view !== "calendar");
       $("#planning-next").classList.toggle("hidden", view !== "calendar");
+      $("#plan-block-add").classList.toggle("hidden", view !== "planner");
       renderPlanningView();
       return;
     }
+    $("#plan-block-add").classList.add("hidden");
     $("#tasks-heading").firstChild.textContent = `${VIEWS[view].title} `;
     loadTasks();
   }
@@ -568,6 +644,17 @@ async function deleteExam(exam){if(!await confirmAction({title:"Delete exam?",me
   }
 
   function bindEvents() {
+    const followSkipLink = event => {
+      const target = document.querySelector(event.currentTarget.getAttribute("href"));
+      if (!target) return;
+      event.preventDefault();
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start" });
+    };
+    $(".skip-link").addEventListener("click", followSkipLink);
+    $(".skip-link").addEventListener("keydown", event => {
+      if (event.key === "Enter") followSkipLink(event);
+    });
     $("#login-tab").addEventListener("click", () => setAuthMode("login"));
     $("#register-tab").addEventListener("click", () => setAuthMode("register"));
     $("#auth-form").addEventListener("submit", async event => {
@@ -598,6 +685,11 @@ async function deleteExam(exam){if(!await confirmAction({title:"Delete exam?",me
     });
 
     $("#logout-button").addEventListener("click", () => signOut());
+    $("#notification-preferences").addEventListener("submit", saveNotificationPreferences);
+    $("#notifications-read-all").addEventListener("click", async () => {
+      try { await api("/api/notifications/read-all", { method: "POST" }); await loadNotifications(); }
+      catch (error) { showToast(error.message, true); }
+    });
     $("#add-task-top").addEventListener("click", () => openTaskDialog());
     $("#add-task-panel").addEventListener("click", () => openTaskDialog());
     $("#empty-add").addEventListener("click", () => openTaskDialog());
@@ -613,6 +705,7 @@ async function deleteExam(exam){if(!await confirmAction({title:"Delete exam?",me
       if (view === "courses") showCourses();
       else if (view === "study") openStudyView();
       else if (view === "exams") openExams();
+      else if (view === "notifications") openNotifications();
       else setView(view);
       $("#main-content").focus({ preventScroll: true });
     }));
@@ -686,6 +779,7 @@ $("#add-course").addEventListener("click",()=>courseDialog());$("#course-empty-a
     try {
       state.user = await api("/api/auth/me");
       initializeTimer();
+      $(".skip-link").setAttribute("href", "#main-content");
       $("#auth-view").classList.add("hidden");
       $("#app-view").classList.remove("hidden");
       $("#profile-name").textContent = state.user.name;

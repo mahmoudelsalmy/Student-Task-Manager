@@ -1,8 +1,9 @@
 using Xunit;
-using TaskMate.Api.Contracts;
-using TaskMate.Api.Domain;
-using TaskMate.Api.Repositories;
-using TaskMate.Api.Services;
+using TaskMate.Application.DTOs;
+using TaskMate.Core.Entities;
+using TaskMate.Core.Enums;
+using TaskMate.Application.Interfaces;
+using TaskMate.Application.Services;
 
 namespace TaskMate.Api.Tests;
 

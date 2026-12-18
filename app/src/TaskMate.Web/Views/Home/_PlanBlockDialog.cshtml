@@ -1,0 +1,11 @@
+  <dialog id="plan-block-dialog" class="dialog" aria-labelledby="plan-block-title">
+    <form id="plan-block-form" class="dialog-form">
+      <div class="dialog-heading"><div><span class="section-kicker">STUDY PLANNER</span><h2 id="plan-block-title">Plan a study block</h2></div><button id="plan-block-close" class="icon-button" type="button" aria-label="Close dialog">×</button></div>
+      <input id="plan-block-id" type="hidden">
+      <label class="field">Title<input id="plan-block-name" required minlength="2" maxlength="160" autocomplete="off"></label>
+      <div class="dialog-fields"><label class="field">Start time<input id="plan-block-date" type="datetime-local" required></label><label class="field">Duration in minutes<input id="plan-block-duration" type="number" min="5" max="720" step="5" value="60" required></label></div>
+      <div class="dialog-fields"><label class="field">Course<select id="plan-block-course"><option value="">No course</option></select></label><label class="field">Related task<select id="plan-block-task"><option value="">No task</option></select></label></div>
+      <p id="plan-block-message" class="form-message" role="alert"></p>
+      <div class="dialog-actions"><button id="plan-block-cancel" class="button button-outline" type="button">Cancel</button><button class="button button-primary" type="submit">Save study block</button></div>
+    </form>
+  </dialog>

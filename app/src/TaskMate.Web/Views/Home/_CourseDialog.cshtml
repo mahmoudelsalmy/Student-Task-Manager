@@ -1,0 +1,15 @@
+  <dialog id="course-dialog" class="dialog" aria-labelledby="course-dialog-title">
+    <form id="course-form" method="dialog">
+      <div class="dialog-heading"><div><h2 id="course-dialog-title">Add a course</h2><p>Group tasks, exams and study time by subject.</p></div></div>
+      <input id="course-id" type="hidden">
+      <div class="field"><label for="course-name">Course name <span class="required-star" aria-hidden="true">*</span></label><input id="course-name" required minlength="2" maxlength="100"></div>
+      <div class="form-grid">
+        <div class="field"><label for="course-code">Course code</label><input id="course-code" maxlength="20"></div>
+        <div class="field"><label for="course-instructor">Instructor</label><input id="course-instructor" maxlength="100"></div>
+        <div class="field"><label for="course-semester">Semester</label><input id="course-semester" maxlength="40"></div>
+        <div class="field"><label for="course-color">Colour</label><input id="course-color" type="color" value="#64748b"></div>
+      </div>
+      <div id="course-form-message" class="form-message" role="alert" hidden></div>
+      <div class="dialog-actions"><button id="course-cancel" class="button button-quiet" type="button">Cancel</button><button class="button button-primary" type="submit">Save course</button></div>
+    </form>
+  </dialog>

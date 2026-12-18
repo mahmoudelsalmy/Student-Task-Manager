@@ -100,26 +100,36 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
         Assert.Equal("/Tasks", loginJson.RootElement.GetProperty("returnUrl").GetString());
 
         var protectedPage = await _client.GetAsync("/Tasks");
-        Assert.Equal(HttpStatusCode.OK, protectedPage.StatusCode);
-        var protectedHtml = await protectedPage.Content.ReadAsStringAsync();
-        Assert.Contains("data-requires-auth=\"true\"", protectedHtml);
-        Assert.Contains("data-server-authenticated=\"true\"", protectedHtml);
+        Assert.Equal(HttpStatusCode.Redirect, protectedPage.StatusCode);
+        Assert.Equal("/", protectedPage.Headers.Location?.OriginalString);
 
-        // The public dashboard must hydrate an optional cookie principal too,
-        // otherwise its logout anti-forgery token is generated for a guest.
+        // Compatibility routes resolve into the single original application UI.
+        var protectedDashboard = await _client.GetAsync("/");
+        Assert.Equal(HttpStatusCode.OK, protectedDashboard.StatusCode);
+        var protectedHtml = await protectedDashboard.Content.ReadAsStringAsync();
+        Assert.Contains("id=\"auth-view\"", protectedHtml);
+        Assert.Contains("id=\"app-view\"", protectedHtml);
+
+        // The root serves the original token-based frontend; MVC cookie state
+        // remains isolated to the compatibility routes.
         var dashboard = await _client.GetAsync("/");
         Assert.Equal(HttpStatusCode.OK, dashboard.StatusCode);
         var dashboardHtml = await dashboard.Content.ReadAsStringAsync();
-        Assert.Contains("data-server-authenticated=\"true\"", dashboardHtml);
+        Assert.Contains("id=\"auth-view\"", dashboardHtml);
+        Assert.Contains("id=\"app-view\"", dashboardHtml);
 
         var restoredTokenResponse = await _client.GetAsync("/Account/AccessToken");
         Assert.Equal(HttpStatusCode.OK, restoredTokenResponse.StatusCode);
         using var restoredTokenJson = JsonDocument.Parse(await restoredTokenResponse.Content.ReadAsStringAsync());
         Assert.Equal(jwtAccessToken, restoredTokenJson.RootElement.GetProperty("accessToken").GetString());
         Assert.Contains("no-store", restoredTokenResponse.Headers.CacheControl?.ToString());
-        // Authentication changes the anti-forgery identity, so use a fresh token
-        // rendered for the signed-in principal when signing out.
-        var logoutAntiforgeryToken = ExtractAntiforgeryToken(protectedHtml);
+        // Request a fresh anti-forgery token after authentication so it is
+        // bound to the signed-in identity and the current cookie pair.
+        var logoutTokenResponse = await _client.GetAsync("/Account/LogoutToken");
+        Assert.Equal(HttpStatusCode.OK, logoutTokenResponse.StatusCode);
+        using var logoutTokenJson = JsonDocument.Parse(await logoutTokenResponse.Content.ReadAsStringAsync());
+        var logoutAntiforgeryToken = logoutTokenJson.RootElement.GetProperty("requestToken").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(logoutAntiforgeryToken));
 
         // The auth cookie is intentionally not a valid API credential.
         var apiWithoutBearer = await _client.GetAsync("/api/tasks");
@@ -178,7 +188,8 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
         Assert.Equal("/Courses", payload.RootElement.GetProperty("returnUrl").GetString());
 
         var protectedPage = await _client.GetAsync("/Courses");
-        Assert.Equal(HttpStatusCode.OK, protectedPage.StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, protectedPage.StatusCode);
+        Assert.Equal("/", protectedPage.Headers.Location?.OriginalString);
 
         var accessToken = await _client.GetAsync("/Account/AccessToken");
         Assert.Equal(HttpStatusCode.OK, accessToken.StatusCode);
