@@ -4,7 +4,7 @@ Follow official course announcements for exact dates and any updated requirement
 
 ## M0 — Approved scope and setup
 
-- [x] Confirm domain approval (`docs/PROJECT_SCOPE.md` — Education / Academic Productivity)
+- [ ] Obtain and attach the instructor's actual approval for the Education / Academic Productivity domain; the scope document is a proposal, not proof of approval.
 - [ ] Add confirmed team roster (fill in `docs/REPORT.md` Section 9)
 - [x] Confirm all members can access this repository
 - [x] Add one-page scope and README summary (`docs/PROJECT_SCOPE.md`, `README.md`)
@@ -44,10 +44,10 @@ Follow official course announcements for exact dates and any updated requirement
 ## M5 — Final submission readiness
 
 - [ ] Tag final version and record tag/hash in `docs/PRESENTATION.md`
-- [x] Test local setup instructions (`README.md`, `app/README.md`)
+- [ ] Perform and record a clean local setup rehearsal from a fresh checkout using the documented commands; hosted CI is not a substitute for this local evidence.
 - [x] Reproduce J1, J2, and J3 (`taskmate.e2e.spec.js`, `docs/PRESENTATION.md`)
-- [x] Complete evidence folders (`evidence/ui/`, `http/`, `validation/`, `quality/`, `security/`)
-- [x] Complete report (`docs/REPORT.md` — add team roster/contributions before submitting)
+- [ ] Capture and attach real UI screenshots, redacted HTTP request/response traces, validation outcomes, database before/after and restart proof, and security test results. The README files currently describe the evidence plan and automated coverage; they are not substitutes for captured artifacts.
+- [ ] Review and finalize report after adding the real team roster, individual contributions, domain approval reference, and captured evidence.
 - [x] Prepare slides and concise demo script (`docs/PRESENTATION.md`)
 - [ ] Ensure every member can explain their contribution and one cross-layer journey
 
