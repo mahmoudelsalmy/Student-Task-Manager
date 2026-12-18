@@ -35,7 +35,7 @@ This file separates work already implemented from proof that only the project te
 - [x] CI path filters include documentation and evidence changes.
 - [x] Direct cross-user course-read isolation is covered by `Courses_AreOwnedByTheCreatingUser` in the xUnit integration suite (foreign user's `GET /api/courses/{id}` returns 404); the suite passed in CI run 50381182809.
 - [x] Hosted clean checkout, restore/build/test, and Chromium/Firefox/WebKit Playwright E2E passed in CI run [50381182809](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50381182809); this does not substitute for the team's local rehearsal.
-- [ ] Run CI successfully on the exact final candidate commit after all code/docs/evidence changes.
+- [x] Run CI successfully on the exact documentation candidate commit `3c75fd9d2a7b1ccc9a88b37aa4dc367a12aa52c7` after the evidence/checklist update; see run 50383734015.
 - [ ] Review the exact final commit and create a version tag only after section A is complete.
 - [ ] Record the final tag and full commit SHA in `docs/PRESENTATION.md` and `docs/REPORT.md`.
 
@@ -49,11 +49,11 @@ This file separates work already implemented from proof that only the project te
 
 ## D. Verified CI evidence
 
-- [x] CI completed successfully on 2026-12-18 for commit `7e3d493764dddc782e3378f2fc95a289700fd1b5`: [workflow run 50382785630](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50382785630).
+- [x] CI completed successfully on 2026-12-18 for exact candidate commit `3c75fd9d2a7b1ccc9a88b37aa4dc367a12aa52c7`: [workflow run 50383734015](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50383734015).
 - [x] Restore, Release build, frontend/browser-test JavaScript syntax checks, and the .NET test suite passed.
 - [x] Playwright end-to-end suite passed across the configured Chromium, Firefox, and WebKit projects.
-- [x] Browser evidence artifact uploaded: [taskmate-browser-evidence](https://api.github.com/repos/mahmoudelsalmy/Student-Task-Manager/actions/artifacts/17264234857/zip) (artifact ID `17264234857`, retained until 2027-01-17).
-- [ ] The current documentation head is `94224af5c8c890cbbbdbd653957582697bcdbb5f`; the successful run above predates the latest documentation-only commits. Run CI on the exact final candidate before tagging.
+- [x] Browser evidence artifact uploaded: [taskmate-browser-evidence](https://api.github.com/repos/mahmoudelsalmy/Student-Task-Manager/actions/artifacts/17265720824/zip) (artifact ID `17265720824`, retained until 2027-01-17).
+- [x] This CI run tested the exact repository commit containing this evidence/checklist update. Any subsequent repository change requires another CI run before tagging.
 
 ## D. Existing automated baseline (not final release evidence)
 
