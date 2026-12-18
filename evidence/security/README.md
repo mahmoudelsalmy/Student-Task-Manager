@@ -14,6 +14,7 @@
 | Secrets in source control | No production secrets, passwords, or API keys committed; `seed.sql` uses synthetic `@example.edu` accounts | `.gitignore`, `appsettings.json` |
 
 ## 2. Verification Evidence (Automated Security Tests)
+The tests below are repository-level automated evidence. For final submission, retain the successful CI run link and add redacted HTTP traces or test output demonstrating expected denials/statuses and absence of cross-user data. Never include JWTs, passwords, cookies, or personal data in submitted evidence.
 - **Authentication enforcement:** `TaskEndpoints_RequireAuthentication`, `StudyEndpoints_RequireAuthentication`, `NotificationEndpoints_RequireAuthentication`, `ProtectedMvcPages_RedirectToLoginOnTheServer`, `MigratedMvcPages_RequireAuthentication`.
 - **Cross-user isolation (IDOR):** `Tasks_AreCreatedAndVisibleOnlyToTheirOwner`, `Courses_AreOwnedByTheCreatingUser`, `Tasks_CanLinkToOwnedCourse_RejectForeignCourse_AndClearLinkOnCourseDelete`, `StudyGoals_TrackWeeklyOwnerSessionProgressAndValidateCourseOwnership`, `GetTask_DoesNotReturnAnotherUsersTask`, `UpdateTask_ReturnsNullForTaskOwnedByAnotherUser`, `DeleteTask_OnlyDeletesTaskOwnedByRequestingUser`.
 - **Password & redirect hardening:** `Hash_ProducesSaltedHash_AndVerifiesCorrectPassword`, `Verify_RejectsIncorrectPassword`, `Verify_RejectsMalformedHash`, `Login_RejectsExternalReturnUrl`.
