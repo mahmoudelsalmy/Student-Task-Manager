@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - "app/**"
+      - "docs/**"
+      - "evidence/**"
+      - "README.md"
+      - "CONTRIBUTING.md"
       - ".github/workflows/taskmate-ci.yml"
   pull_request:
     paths:

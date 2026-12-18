@@ -1,3 +1,5 @@
+> **Historical snapshot — 2026-11-19.** This audit predates the later implementation of exams, study goals, notifications/reminders, the expanded SPA, and the current CI/test suite. Its feature-status tables and gap statements are not current implementation claims. For the current state, use [the root README](../README.md), [the project report](REPORT.md), [the development checklist](DEVELOPMENT_PLAN.md), and the current source/tests. This file is retained only as an architectural decision/history record.
+
 # TaskMate V2 audit and roadmap
 
 **Audited:** 2026-11-19  

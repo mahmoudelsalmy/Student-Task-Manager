@@ -64,3 +64,16 @@ A user reports that the notifications endpoint returned `200 OK` with an empty i
 | Member name | Student ID | Individual contribution | Cross-layer journey explained |
 |---|---|---|---|
 | To be supplied by team | To be supplied by team | To be confirmed | To be confirmed |
+
+
+## 10. Evidence index and verification boundary
+
+The implementation and automated checks are documented in the repository. Manual evidence must be produced by the team on its own machine and must not be inferred from automated CI:
+- [Final submission gate](FINAL_SUBMISSION_CHECKLIST.md)
+- [Local setup and restart records](../evidence/quality/)
+- [HTTP traces](../evidence/http/)
+- [Validation matrix](../evidence/validation/)
+- [Accessibility observations](../evidence/ui/)
+- [Security observations](../evidence/security/)
+
+The report's roster table remains intentionally unfilled until the team confirms the actual member names, student IDs, and contributions. The instructor approval statement is a team-reported confirmation; attach the actual approval message/document or a verifiable reference before submission.

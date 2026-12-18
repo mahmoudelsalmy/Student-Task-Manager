@@ -51,3 +51,18 @@ Follow official course announcements for exact dates and any updates. The instru
 - `evidence/security/`
 
 Do not mark manual evidence complete based only on README descriptions or hosted CI.
+
+
+## Final evidence policy
+
+The checkboxes above describe implementation status and remaining team-owned proof. A README, source-code assertion, or hosted CI run is not a manual observation. Keep every manual record marked **NOT PERFORMED** until a team member runs it and records the actual result, date, environment, and artifact path.
+
+Use the reproducible record templates:
+- [Local setup rehearsal](../evidence/quality/local-rehearsal-template.md)
+- [Database restart demonstration](../evidence/quality/database-restart-template.md)
+- [HTTP request/response traces](../evidence/http/http-trace-template.md)
+- [Server validation matrix](../evidence/validation/manual-validation-template.md)
+- [Manual accessibility review](../evidence/ui/accessibility-review-template.md)
+- [Manual security checks](../evidence/security/manual-security-template.md)
+
+The final release gate is maintained in [Final Submission Checklist](FINAL_SUBMISSION_CHECKLIST.md). Do not create a final tag while any blocking team-owned item remains open.

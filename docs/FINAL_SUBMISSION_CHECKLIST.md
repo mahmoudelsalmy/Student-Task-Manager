@@ -1,0 +1,46 @@
+# Final Submission Gate — TaskMate
+
+**Status:** NOT READY FOR FINAL TAG until every blocking item below is evidenced.  
+**Repository:** `mahmoudelsalmy/Student-Task-Manager`  
+**Course:** CSE362c / CSE5531 — Fall 2026
+
+This file separates work already implemented from proof that only the project team can honestly produce. Never replace an outstanding item with an assumed pass.
+
+## A. Team-owned blockers
+
+- [ ] Attach the instructor's written approval or a verifiable reference for the Education / Academic Productivity domain.
+- [ ] Confirm the complete team roster and student IDs in `docs/REPORT.md`.
+- [ ] Record each member's actual contribution and which cross-layer journey they can explain.
+- [ ] Perform a clean checkout setup on a team machine and complete `evidence/quality/local-rehearsal-template.md`.
+- [ ] Run the app, create a record, stop the process, restart it, sign in again, and complete `evidence/quality/database-restart-template.md`.
+- [ ] Capture genuine UI screenshots from the final local build. Do not substitute mockups or screenshots from a different revision.
+- [ ] Capture redacted HTTP traces for J1/J2/J3 and at least one rejected request.
+- [ ] Execute the manual server-validation matrix and record actual status codes/results.
+- [ ] Perform keyboard/focus/accessibility review and record observations, including issues found.
+- [ ] Perform manual security demonstrations for unauthenticated access, cross-user access, rate limiting, and response headers. Redact all credentials and tokens.
+- [ ] Build and review the actual presentation slide deck; ensure team roster and final revision are correct.
+- [ ] Rehearse the demo and verify that each member can explain their own contribution.
+
+## B. Repository/automation gate
+
+- [x] J1/J2/J3 implementation and API contract documented.
+- [x] Server-side validation and SQLite/EF persistence implemented.
+- [x] Automated host-restart persistence test exists.
+- [x] xUnit and Playwright test suites exist.
+- [x] CI runs restore, Release build, JS syntax checks, .NET tests, and Chromium E2E tests.
+- [x] CI path filters include documentation and evidence changes.
+- [ ] Run CI successfully on the exact final candidate commit after all code/docs/evidence changes.
+- [ ] Review the exact final commit and create a version tag only after section A is complete.
+- [ ] Record the final tag and full commit SHA in `docs/PRESENTATION.md` and `docs/REPORT.md`.
+
+## C. Evidence quality rules
+
+1. Every manual record must include date, machine/OS, app revision, exact steps, expected result, actual result, and artifact path.
+2. Mark a test **PASS** only after it was actually run. Use **FAIL** or **BLOCKED** honestly otherwise.
+3. Redact Authorization headers, JWTs, passwords, cookies, signing keys, email addresses that identify real people, and real student data.
+4. Keep automated CI output separate from manual local evidence.
+5. If a result is ambiguous, record what evidence is missing; do not guess a root cause.
+
+## D. Existing automated baseline (not final release evidence)
+
+The previously verified CI run is [50338268996](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50338268996), on commit `fdafb762250bcb84f7860f97b2bad6e0b8c58412`. It reported 33/33 .NET tests and 5/5 Playwright tests passing. It predates the current documentation-only head and is not a CI result for a future final tag.

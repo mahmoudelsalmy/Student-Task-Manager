@@ -1,7 +1,5 @@
 -- Reproducible synthetic seed data for local development and evaluation.
 -- Contains no real personal data.
--- Demo account 1: demo.student@example.edu / DemoStudent!2026
--- Demo account 2: peer.student@example.edu / DemoStudent!2026 (for cross-user isolation checks)
 
 BEGIN TRANSACTION;
 
