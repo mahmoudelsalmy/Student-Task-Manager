@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -9,7 +10,7 @@ using TaskMate.Application.Interfaces;
 
 namespace TaskMate.Web.Controllers;
 
-public sealed class AccountController(IAuthService authService) : Controller
+public sealed class AccountController(IAuthService authService, IAntiforgery antiforgery) : Controller
 {
     [AllowAnonymous]
     [HttpGet]
@@ -94,6 +95,16 @@ public sealed class AccountController(IAuthService authService) : Controller
         Response.Headers.CacheControl = "no-store";
         Response.Headers.Pragma = "no-cache";
         return Ok(new { accessToken });
+    }
+
+    [Authorize(AuthenticationSchemes = MvcAuthDefaults.CookieScheme)]
+    [HttpGet]
+    public IActionResult LogoutToken()
+    {
+        Response.Headers.CacheControl = "no-store";
+        Response.Headers.Pragma = "no-cache";
+        var tokens = antiforgery.GetAndStoreTokens(HttpContext);
+        return Ok(new { requestToken = tokens.RequestToken });
     }
 
     [Authorize(AuthenticationSchemes = MvcAuthDefaults.CookieScheme)]
