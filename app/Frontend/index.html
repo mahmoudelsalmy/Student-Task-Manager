@@ -150,6 +150,21 @@
         <div class="breadcrumb"><span class="crumb-root">Workspace</span><span class="crumb-slash" aria-hidden="true">/</span><strong id="breadcrumb-current">My tasks</strong></div>
         <div class="topbar-actions">
           <span class="today-chip"><span id="today-label"></span></span>
+          <div id="notification-wrap" class="notification-wrap">
+            <button id="notification-bell" class="icon-button notification-bell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notification-panel" title="Notifications">
+              <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+              <span id="notification-count" class="notification-count" hidden>0</span>
+            </button>
+            <section id="notification-panel" class="notification-panel" aria-label="Notifications" hidden>
+              <div class="notification-panel-heading">
+                <div><h2>Notifications</h2><p>Reminders for your tasks and exams</p></div>
+                <button id="notifications-read-all" class="link-button" type="button">Mark all read</button>
+              </div>
+              <div id="notification-list" class="notification-list" aria-live="polite">
+                <p class="notification-empty">Loading notifications…</p>
+              </div>
+            </section>
+          </div>
           <button id="theme-toggle" class="icon-button" type="button" data-theme-toggle aria-label="Switch to dark theme" aria-pressed="false" title="Toggle theme"><svg class="icon" aria-hidden="true"><use id="theme-toggle-icon" href="#i-moon"/></svg></button>
           <button id="add-task-top" class="button button-primary button-small" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>New task</span></button>
         </div>
