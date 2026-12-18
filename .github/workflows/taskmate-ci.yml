@@ -64,9 +64,9 @@ jobs:
         working-directory: app/tests/TaskMate.Browser.Tests
         run: npm install --no-audit --no-fund
 
-      - name: Install Playwright Chromium
+      - name: Install Playwright browsers
         working-directory: app/tests/TaskMate.Browser.Tests
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Run browser end-to-end tests
         working-directory: app/tests/TaskMate.Browser.Tests
