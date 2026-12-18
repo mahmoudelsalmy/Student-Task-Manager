@@ -123,9 +123,13 @@ public sealed class MvcAuthRoutingTests : IClassFixture<TaskMateApiFactory>
         using var restoredTokenJson = JsonDocument.Parse(await restoredTokenResponse.Content.ReadAsStringAsync());
         Assert.Equal(jwtAccessToken, restoredTokenJson.RootElement.GetProperty("accessToken").GetString());
         Assert.Contains("no-store", restoredTokenResponse.Headers.CacheControl?.ToString());
-        // Reuse the anti-forgery token issued to this same client before sign-in.
-        // The token remains valid for the current anti-forgery cookie pair.
-        var logoutAntiforgeryToken = antiforgeryToken;
+        // Request a fresh anti-forgery token after authentication so it is
+        // bound to the signed-in identity and the current cookie pair.
+        var logoutTokenResponse = await _client.GetAsync("/Account/LogoutToken");
+        Assert.Equal(HttpStatusCode.OK, logoutTokenResponse.StatusCode);
+        using var logoutTokenJson = JsonDocument.Parse(await logoutTokenResponse.Content.ReadAsStringAsync());
+        var logoutAntiforgeryToken = logoutTokenJson.RootElement.GetProperty("requestToken").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(logoutAntiforgeryToken));
 
         // The auth cookie is intentionally not a valid API credential.
         var apiWithoutBearer = await _client.GetAsync("/api/tasks");
