@@ -6,8 +6,8 @@ The frontend is plain HTML, CSS, and JavaScript served by the ASP.NET Core MVC h
 
 | File | Purpose |
 |---|---|
-| `index.html` and `app.js` | Original single-page application, served at `/legacy` while the MVC workflow remains primary. |
-| `tokens.css` and `styles.css` | Shared design tokens, themes, components, and legacy layout styles. |
+| `index.html` and `app.js` | Original Full Application single-page application, served directly at `/` (and `/legacy` for compatibility). |
+| `tokens.css` and `styles.css` | Design tokens, themes, components, and the original Full Application layout styles. |
 | `mvc.css` | Layout and components specific to the Razor MVC pages. |
 | `mvc-auth.js` | MVC cookie/JWT session bootstrap, expiry handling, and sign-in/sign-out form behavior. |
 | `mvc-theme.js` and `theme-init.js` | Persistent light/dark preference and pre-paint theme selection. |
@@ -23,4 +23,4 @@ The frontend is plain HTML, CSS, and JavaScript served by the ASP.NET Core MVC h
 - Destructive actions must ask for confirmation.
 - Keep API calls same-origin and preserve bearer-token authorization for API routes; the MVC cookie is only for server-rendered MVC routes.
 - Theme preference is stored in `localStorage` under `taskmate.theme` (`light` or `dark`).
-- Keep the original `/legacy` entry point available until MVC parity and release-retirement decisions are complete.
+- Keep `/` mapped to the original Full Application SPA. `/legacy` remains a compatibility alias to the same entry point; do not replace the root experience with a separate landing page or MVC redesign.
