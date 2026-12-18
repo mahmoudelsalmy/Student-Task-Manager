@@ -1,60 +1,53 @@
-# Development Plan and Evidence
+# Project Rules, Milestones, and Evidence Checklist
 
-Follow official course announcements for exact dates and any updated requirements.
+Follow official course announcements for exact dates and any updates. The instructor has approved the Education / Academic Productivity domain (team confirmation); attach the written approval or reference before final submission.
 
 ## M0 — Approved scope and setup
-
-- [ ] Obtain and attach the instructor's actual approval for the Education / Academic Productivity domain; the scope document is a proposal, not proof of approval.
-- [ ] Add confirmed team roster (fill in `docs/REPORT.md` Section 9)
-- [x] Confirm all members can access this repository
-- [x] Add one-page scope and README summary (`docs/PROJECT_SCOPE.md`, `README.md`)
-- [x] Define J1, J2, and J3 (`docs/PROJECT_SCOPE.md`, `README.md`)
+- [x] Instructor approval confirmed by team (written reference still to attach).
+- [ ] Add confirmed team roster and individual contributions in `docs/REPORT.md`.
+- [x] Repository and one-page scope established.
+- [x] J1, J2, and J3 defined.
 
 ## M1 — Interface and interaction plan
-
-- [x] Create responsive page layouts (`app/Frontend/tokens.css`, `mvc.css`, `styles.css`)
-- [x] Add labeled forms and keyboard-accessible controls (`app/backend/TaskMate.Web/Views/`, `evidence/ui/README.md`)
-- [x] Document client-side state and events (`docs/INTERACTION_STATE_PLAN.md`)
-- [x] Maintain meaningful repository history (`git log`)
+- [x] Original Full Application SPA is the only interface; responsive HTML/CSS is in `app/Frontend/`.
+- [x] Labeled forms, semantic landmarks, and keyboard-accessible native controls are implemented.
+- [x] Client state and event flow documented in `docs/INTERACTION_STATE_PLAN.md`.
+- [x] Meaningful repository history maintained.
 
 ## M2 — Client interaction
-
-- [x] Implement event → state → derived data → rendered interface (`app/Frontend/mvc-*.js`)
-- [x] Keep JavaScript responsibilities modular (`docs/INTERACTION_STATE_PLAN.md`)
-- [x] Diagnose and fix one defect with before/after evidence (`evidence/ui/README.md`)
+- [x] Event → state → derived data → rendered interface implemented in `app/Frontend/app.js`.
+- [x] UI responsibilities and state flow documented.
+- [x] Optional-element event-binding defect diagnosed and fixed; before/after commits and CI links recorded in `evidence/ui/README.md`.
 
 ## M3 — Browser/server integration
-
-- [x] Implement correct HTTP routes, methods, and status codes (`evidence/http/README.md`)
-- [x] Add server-side validation (`evidence/validation/README.md`)
-- [x] Persist data in SQLite via EF Core (`app/database/schema.sql`, `app/database/seed.sql`)
-- [x] Verify data survives application restart (`ApiIntegrationTests.Persistence_DataSurvivesHostRestart`)
-- [x] Demonstrate one complete end-to-end journey (`docs/REPORT.md` Section 2)
+- [x] HTTP routes, methods, status codes, and server-side validation implemented.
+- [x] SQLite persistence and EF Core migrations implemented.
+- [x] Automated host-restart persistence test exists: `Persistence_DataSurvivesHostRestart`.
+- [x] Playwright covers a complete J1/J2/J3 journey.
+- [ ] Team to perform a manual local restart demonstration and attach redacted evidence.
 
 ## M4 — Quality and security
+- [x] Positive, negative, and business-rule tests exist.
+- [x] Responsive browser checks and CI regression workflow exist.
+- [x] JWT, password hashing, rate limiting, ownership, CSP, and security headers implemented.
+- [x] Insufficient-evidence diagnosis and required follow-up evidence documented.
+- [ ] Manual keyboard/focus/accessibility review and its observations to be attached.
+- [ ] Redacted HTTP traces, validation results, database before/after evidence, and security test output to be attached.
 
-- [x] Positive and negative tests (`app/tests/TaskMate.Api.Tests/`)
-- [x] Business-rule test (`evidence/quality/README.md`)
-- [x] Accessibility and compatibility checks (`app/tests/TaskMate.Browser.Tests/taskmate.e2e.spec.js`, `evidence/ui/README.md`)
-- [x] Regression evidence (`.github/workflows/taskmate-ci.yml`, `evidence/quality/README.md`)
-- [x] Verify authentication, authorization, and ownership controls (`evidence/security/README.md`)
-- [x] Document one insufficient-evidence diagnosis and evidence still needed (`evidence/quality/README.md`)
-- [x] List open defects and next actions (`evidence/quality/README.md`, `docs/REPORT.md`)
+## M5 — Final submission
+- [ ] Clean local setup rehearsal from a fresh checkout; record OS, .NET version, commands, URL, and test output.
+- [ ] Attach genuine UI screenshots and reproducible HTTP/validation/database/security evidence.
+- [ ] Complete report with roster, individual contributions, and written approval reference.
+- [ ] Create and review the actual slide deck and demo script.
+- [ ] Ensure every member can explain their own contribution and one complete cross-layer journey.
+- [ ] Run CI successfully on the exact final commit.
+- [ ] Only then create the final version tag and record its commit hash.
 
-## M5 — Final submission readiness
-
-- [ ] Tag final version and record tag/hash in `docs/PRESENTATION.md`
-- [ ] Perform and record a clean local setup rehearsal from a fresh checkout using the documented commands; hosted CI is not a substitute for this local evidence.
-- [x] Reproduce J1, J2, and J3 (`taskmate.e2e.spec.js`, `docs/PRESENTATION.md`)
-- [ ] Capture and attach real UI screenshots, redacted HTTP request/response traces, validation outcomes, database before/after and restart proof, and security test results. The README files currently describe the evidence plan and automated coverage; they are not substitutes for captured artifacts.
-- [ ] Review and finalize report after adding the real team roster, individual contributions, domain approval reference, and captured evidence.
-- [ ] Create and review the actual presentation slide deck; `docs/PRESENTATION.md` currently contains the slide outline and demo script, not the final slide file.
-- [ ] Ensure every member can explain their contribution and one cross-layer journey
-
-## Evidence folders
-
+## Evidence locations
 - `evidence/ui/`
 - `evidence/http/`
 - `evidence/validation/`
 - `evidence/quality/`
 - `evidence/security/`
+
+Do not mark manual evidence complete based only on README descriptions or hosted CI.
