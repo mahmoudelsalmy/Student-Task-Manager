@@ -19,11 +19,15 @@ export default defineConfig({
   reporter: "list",
   use: {
     baseURL,
-    ...devices["Desktop Chrome"],
     headless: true,
     trace: "retain-on-failure",
     screenshot: "only-on-failure"
   },
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit", use: { ...devices["Desktop Safari"] } }
+  ],
   webServer: {
     command: "dotnet run --project ../../backend/TaskMate.Web/TaskMate.Web.csproj --configuration Release --no-build --no-launch-profile --urls http://127.0.0.1:5055",
     url: baseURL + "/api/health",
