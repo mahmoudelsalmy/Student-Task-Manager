@@ -48,7 +48,7 @@ Follow official course announcements for exact dates and any updated requirement
 - [x] Reproduce J1, J2, and J3 (`taskmate.e2e.spec.js`, `docs/PRESENTATION.md`)
 - [ ] Capture and attach real UI screenshots, redacted HTTP request/response traces, validation outcomes, database before/after and restart proof, and security test results. The README files currently describe the evidence plan and automated coverage; they are not substitutes for captured artifacts.
 - [ ] Review and finalize report after adding the real team roster, individual contributions, domain approval reference, and captured evidence.
-- [x] Prepare slides and concise demo script (`docs/PRESENTATION.md`)
+- [ ] Create and review the actual presentation slide deck; `docs/PRESENTATION.md` currently contains the slide outline and demo script, not the final slide file.
 - [ ] Ensure every member can explain their contribution and one cross-layer journey
 
 ## Evidence folders
