@@ -13,7 +13,8 @@
 ### Accessibility, Compatibility & Regression Checks
 - **E2E Browser Suite (`app/tests/TaskMate.Browser.Tests/taskmate.e2e.spec.js`):** Exercises registration/login, J1 search/filter, J2 task creation, J3 edit/status/delete, Kanban, Calendar, Courses, Exams, Study Planner, Focus Timer, Notifications, responsive viewports (`375x812`, `390x844`, `1280x800`), `/` keyboard shortcut, and zero `pageerror` exceptions.
 - **CI Regression Gate (`.github/workflows/taskmate-ci.yml`):** Automatically runs `dotnet restore`, `dotnet build --configuration Release`, `node --check` on all frontend and test JS files, `dotnet test`, and headless Chromium Playwright tests on pushes and pull requests.
-- **Local Environment Note:** In the local Windows environment, `dotnet build` succeeds with 0 errors/warnings, while executing compiled test assemblies locally is blocked by Windows Application Control (`0x800711C7`), as documented in `docs/AUDIT_AND_ROADMAP.md`. Hosted GitHub Actions CI executes the full `.NET` and Playwright suites.
+- **Hosted regression evidence:** GitHub Actions run [50333360158](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50333360158) completed successfully for the documented Full Application entry point and frontend null-guard fix. This run completed restore, Release build, JavaScript syntax checks, the .NET suite, and Playwright Chromium E2E.
+- **Local setup rehearsal:** Still requires a fresh local checkout on a team member's machine. Record the OS, .NET SDK version, exact commands, startup URL, test output, and warnings in `local-setup-rehearsal.md`; do not infer local success from hosted CI.
 
 ---
 
