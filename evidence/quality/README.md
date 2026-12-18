@@ -11,7 +11,7 @@ The xUnit suite in `app/tests/TaskMate.Api.Tests/` includes positive and negativ
 ## Browser, responsive, and regression checks
 Playwright tests in `app/tests/TaskMate.Browser.Tests/taskmate.e2e.spec.js` cover J1/J2/J3, supporting views, no browser page errors, and narrow (375px) and wide (1280px) layout overflow checks. GitHub Actions runs restore, Release build, JS syntax checks, .NET tests, and Chromium E2E tests.
 
-**Latest cleanup CI run:** [50336082317](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50336082317) passed for commit `6ef49708274ec0b948a8b0c1114885d22903d1da` (build, JS syntax checks, .NET suite, and Playwright E2E).
+**Latest application CI run:** [50338268996](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50338268996) passed for commit `fdafb762250bcb84f7860f97b2bad6e0b8c58412`: Release build completed with 0 warnings / 0 errors, all 33 .NET tests passed, and all 5 Playwright Chromium tests passed. The run uploaded the `taskmate-browser-evidence` artifact (screenshots for J1, J2, J3, and the 375px layout) for 30 days: [Download browser evidence](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50338268996/artifacts/17244348803).
 
 Automated viewport overflow checks are not a full accessibility audit. Perform and record manual keyboard/focus review and assistive-technology checks where available.
 
