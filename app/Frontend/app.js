@@ -109,7 +109,7 @@
       const created = new Date(item.createdAtUtc);
       time.textContent = Number.isNaN(created.getTime()) ? "" : created.toLocaleString();
       button.append(heading, message, time);
-      button.addEventListener("click", () => markNotificationRead(item.id));
+      button.addEventListener("click", () => openNotification(item));
       list.append(button);
     }
   }
@@ -125,6 +125,42 @@
     try {
       await api(`/api/notifications/${encodeURIComponent(id)}/read`, { method: "POST" });
       await loadNotifications();
+    } catch (error) {
+      showToast(error.message, true);
+    }
+  }
+
+  async function openNotification(item) {
+    try {
+      await api(`/api/notifications/${encodeURIComponent(item.id)}/read`, { method: "POST" });
+      await loadNotifications();
+
+      const target = new URL(item.linkUrl || "/", window.location.origin);
+      const taskId = target.searchParams.get("edit");
+      if (target.pathname.toLowerCase() === "/tasks" && taskId) {
+        $("#notification-panel").hidden = true;
+        $("#notification-bell").setAttribute("aria-expanded", "false");
+        $("#status-filter").value = "";
+        $("#category-filter").value = "";
+        $("#priority-filter").value = "";
+        $("#task-search").value = "";
+        state.page = 1;
+        activateView("all");
+        $("#tasks-heading").firstChild.textContent = "My tasks ";
+        const task = await api(`/api/tasks/${encodeURIComponent(taskId)}`);
+        openTaskDialog(task);
+        return;
+      }
+
+      if (target.pathname.toLowerCase() === "/exams" && taskId) {
+        $("#notification-panel").hidden = true;
+        $("#notification-bell").setAttribute("aria-expanded", "false");
+        setView("exams");
+        showToast("Exam reminder opened. Select the exam from the Exams list.");
+        return;
+      }
+
+      showToast("This notification has no supported destination yet.");
     } catch (error) {
       showToast(error.message, true);
     }
