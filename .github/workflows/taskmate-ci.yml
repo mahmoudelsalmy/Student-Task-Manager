@@ -2,7 +2,7 @@ name: TaskMate CI
 
 on:
   push:
-    branches: [main, "docs/taskmate-v2-development-plan", "feature/taskmate-web-mvc"]
+    branches: [main]
     paths:
       - "app/**"
       - ".github/workflows/taskmate-ci.yml"
@@ -66,11 +66,11 @@ jobs:
           CI: "true"
         run: npm test
 
-      - name: Upload browser test traces on failure
-        if: failure()
+      - name: Upload browser evidence and test results
+        if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: taskmate-browser-test-results
+          name: taskmate-browser-evidence
           path: app/tests/TaskMate.Browser.Tests/test-results/
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 30
