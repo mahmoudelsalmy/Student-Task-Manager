@@ -1,0 +1,145 @@
+  <!-- ===================== Application ===================== -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+      <a class="brand" href="/" aria-label="TaskMate">
+        <span class="brand-mark" aria-hidden="true">t</span><span class="brand-word">taskmate</span>
+      </a>
+
+      <nav class="side-nav" aria-label="Main navigation">
+        <div class="nav-group" role="group" aria-labelledby="nav-h-workspace">
+          <div class="nav-heading" id="nav-h-workspace">Workspace</div>
+          <button class="nav-link active" type="button" data-view="all" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-tasks"/></svg><span class="nav-label">My tasks</span><span id="nav-total" class="nav-count">0</span></button>
+          <button class="nav-link" type="button" data-view="upcoming"><svg class="icon" aria-hidden="true"><use href="#i-upcoming"/></svg><span class="nav-label">Upcoming</span><span id="nav-upcoming" class="nav-count">0</span></button>
+          <button class="nav-link" type="button" data-view="completed"><svg class="icon" aria-hidden="true"><use href="#i-done"/></svg><span class="nav-label">Completed</span></button>
+        </div>
+        <div class="nav-group" role="group" aria-labelledby="nav-h-plan">
+          <div class="nav-heading" id="nav-h-plan">Plan</div>
+          <button class="nav-link" type="button" data-view="kanban"><svg class="icon" aria-hidden="true"><use href="#i-board"/></svg><span class="nav-label">Kanban board</span></button>
+          <button class="nav-link" type="button" data-view="calendar"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span class="nav-label">Calendar</span></button>
+          <button class="nav-link" type="button" data-view="planner"><svg class="icon" aria-hidden="true"><use href="#i-plan"/></svg><span class="nav-label">Study planner</span></button>
+        </div>
+        <div class="nav-group" role="group" aria-labelledby="nav-h-academics">
+          <div class="nav-heading" id="nav-h-academics">Academics</div>
+          <button class="nav-link" type="button" data-view="courses"><svg class="icon" aria-hidden="true"><use href="#i-course"/></svg><span class="nav-label">Courses</span><span id="nav-courses" class="nav-count">0</span></button>
+          <button class="nav-link" type="button" data-view="exams"><svg class="icon" aria-hidden="true"><use href="#i-exam"/></svg><span class="nav-label">Exams</span></button>
+        </div>
+        <div class="nav-group" role="group" aria-labelledby="nav-h-focus">
+          <div class="nav-heading" id="nav-h-focus">Focus</div>
+          <button class="nav-link" type="button" data-view="study"><svg class="icon" aria-hidden="true"><use href="#i-timer"/></svg><span class="nav-label">Focus timer</span></button>
+          <button class="nav-link" type="button" data-view="notifications"><svg class="icon" aria-hidden="true"><use href="#i-upcoming"/></svg><span class="nav-label">Notifications</span><span id="nav-unread" class="nav-count">0</span></button>
+        </div>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="profile">
+          <span id="avatar" class="avatar" aria-hidden="true">S</span>
+          <span class="profile-copy"><strong id="profile-name">Student</strong><small id="profile-email">student@@example.com</small></span>
+          <button id="logout-button" class="icon-button" type="button" aria-label="Sign out" title="Sign out"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg></button>
+        </div>
+      </div>
+    </aside>
+    <div id="sidebar-scrim" class="scrim" hidden></div>
+
+    <div class="main-column">
+      <header class="topbar">
+        <button id="mobile-menu" class="icon-button menu-button" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+        <div class="breadcrumb"><span class="crumb-root">Workspace</span><span class="crumb-slash" aria-hidden="true">/</span><strong id="breadcrumb-current">My tasks</strong></div>
+        <div class="topbar-actions">
+          <span class="today-chip"><span id="today-label"></span></span>
+          <button id="theme-toggle" class="icon-button" type="button" data-theme-toggle aria-label="Switch to dark theme" aria-pressed="false" title="Toggle theme"><svg class="icon" aria-hidden="true"><use id="theme-toggle-icon" href="#i-moon"/></svg></button>
+          <button id="add-task-top" class="button button-primary button-small" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>New task</span></button>
+        </div>
+      </header>
+
+      <main id="main-content" class="dashboard-content" tabindex="-1">
+        <div class="welcome-row">
+          <div><span id="welcome-date" class="eyebrow"></span><h1 id="welcome-title">Welcome back.</h1><p id="welcome-copy">Here’s what needs your attention.</p></div>
+        </div>
+
+        <section class="stats-grid" aria-label="Task overview">
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon tone-primary"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></span><span class="stat-label">Total tasks</span></div>
+            <div class="stat-value" id="stat-total">0</div><div class="stat-note">Across your semester</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon tone-success"><svg class="icon" aria-hidden="true"><use href="#i-done"/></svg></span><span class="stat-label">Completed</span></div>
+            <div class="stat-value" id="stat-completed">0</div><div class="stat-note"><span id="completion-percent">0%</span> of your tasks</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon tone-warning"><svg class="icon" aria-hidden="true"><use href="#i-upcoming"/></svg></span><span class="stat-label">Due this week</span></div>
+            <div class="stat-value" id="stat-upcoming">0</div><div class="stat-note">Coming up in 7 days</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon tone-danger"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg></span><span class="stat-label">Overdue</span></div>
+            <div class="stat-value" id="stat-overdue">0</div><div class="stat-note">Needs attention</div>
+          </article>
+        </section>
+
+        <section id="courses-panel" class="panel hidden" aria-labelledby="courses-heading">
+          <div class="panel-heading"><div><h2 id="courses-heading">Courses <span id="course-count" class="heading-count">0</span></h2><p>Keep your subjects, instructors and course codes together.</p></div><button id="add-course" class="button button-primary button-small" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Add course</span></button></div>
+          <div id="course-list" class="course-grid"></div>
+          <div id="course-empty" class="empty-state hidden"><h3>No courses yet</h3><p>Add your courses to group tasks, exams and study time by subject.</p><button id="course-empty-add" class="button button-primary button-small" type="button">Add your first course</button></div>
+        </section>
+
+        <section id="planning-panel" class="panel hidden" aria-live="polite" aria-labelledby="planning-heading">
+          <div class="panel-heading"><div><span class="section-kicker" id="planning-kicker">PLAN AHEAD</span><h2 id="planning-heading">Calendar</h2><p id="planning-description">See your deadlines in one place.</p></div><div class="planning-controls"><button id="plan-block-add" class="button button-outline button-small hidden" type="button">Plan a study block</button><button id="planning-prev" class="page-button" type="button" aria-label="Previous period">←</button><span id="planning-period"></span><button id="planning-next" class="page-button" type="button" aria-label="Next period">→</button></div></div>
+          <div id="planning-content"></div>
+        </section>
+
+        <section id="exams-panel" class="panel hidden" aria-live="polite" aria-labelledby="exams-heading">
+          <div class="panel-heading"><div><h2 id="exams-heading">Exams</h2><p>Keep exam times, rooms and course details together.</p></div><button id="exam-add" class="button button-primary button-small" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Add exam</span></button></div>
+          <div id="exam-list" class="exam-list"></div>
+          <div id="exam-empty" class="empty-state hidden"><h3>No exams scheduled</h3><p>Add an exam to keep its date, place and course close.</p></div>
+        </section>
+
+        <section id="study-panel" class="panel study-panel hidden" aria-live="polite" aria-labelledby="study-heading">
+          <div class="panel-heading"><div><h2 id="study-heading">Focus timer</h2><p>Work in focused intervals and keep a record of your study time.</p></div></div>
+          <div class="study-summary" role="group" aria-label="Study time summary"><article><span>This week</span><strong id="study-week">0 min</strong></article><article><span>This month</span><strong id="study-month">0 min</strong></article><article><span>All time</span><strong id="study-total">0 min</strong></article></div>
+          <section class="goals-panel" aria-labelledby="goals-heading"><div class="goals-heading"><div><h3 id="goals-heading">Weekly study goals</h3><p>Set a target and see how your completed sessions add up.</p></div></div><form id="goal-form" class="goal-form"><input id="goal-id" type="hidden"><label>Goal name<input id="goal-title" required minlength="2" maxlength="100" placeholder="e.g. Review chemistry"></label><label>Minutes per week<input id="goal-target" type="number" min="30" max="3000" value="300" required></label><label>Course<select id="goal-course"><option value="">All courses</option></select></label><button class="button button-primary button-small" type="submit">Save goal</button></form><div id="study-goal-list" class="study-goal-list"></div></section>
+          <div class="study-layout">
+            <section class="focus-card" aria-label="Pomodoro timer">
+              <label class="field">Session type<select id="focus-mode"><option value="focus">Focus</option><option value="shortBreak">Short break</option><option value="longBreak">Long break</option></select></label>
+              <div id="focus-clock" class="focus-clock" role="timer" aria-live="off">25:00</div>
+              <p id="focus-status" class="focus-status">Ready when you are.</p>
+              <div class="focus-actions"><button id="focus-start" class="button button-primary" type="button">Start</button><button id="focus-pause" class="button button-outline" type="button" disabled>Pause</button><button id="focus-reset" class="button button-quiet" type="button">Reset</button></div>
+              <div class="focus-settings"><label>Focus minutes<input id="focus-minutes" type="number" min="1" max="240" value="25"></label><label>Short break<input id="short-break-minutes" type="number" min="1" max="60" value="5"></label><label>Long break<input id="long-break-minutes" type="number" min="1" max="90" value="15"></label></div>
+              <div class="focus-links"><label>Course<select id="focus-course"><option value="">No course</option></select></label><label>Task<select id="focus-task"><option value="">No task</option></select></label></div>
+              <label class="field">Session note<textarea id="focus-notes" rows="2" maxlength="1000" placeholder="What are you working on?"></textarea></label>
+            </section>
+            <section class="study-history" aria-labelledby="history-heading"><h3 id="history-heading">Recent sessions</h3><div id="study-history-list" class="study-history-list"></div></section>
+          </div>
+        </section>
+
+        <section id="notifications-panel" class="panel hidden" aria-labelledby="notifications-heading">
+          <div class="panel-heading"><div><h2 id="notifications-heading">Notifications <span id="notification-unread" class="heading-count">0 unread</span></h2><p>Task and exam reminders for your workspace.</p></div><button id="notifications-read-all" class="button button-outline button-small" type="button">Mark all as read</button></div>
+          <form id="notification-preferences" class="goal-form notification-preferences">
+            <label><input id="task-reminders-enabled" type="checkbox"> Task reminders</label>
+            <label><input id="exam-reminders-enabled" type="checkbox"> Exam reminders</label>
+            <button class="button button-outline button-small" type="submit">Save preferences</button>
+          </form>
+          <div id="notification-list" class="notification-list" aria-live="polite"></div>
+          <p id="notification-empty" class="empty-state hidden">You’re all caught up.</p>
+        </section>
+
+        <section class="tasks-panel panel" aria-labelledby="tasks-heading">
+          <div class="panel-heading">
+            <div><h2 id="tasks-heading">My tasks <span id="task-count" class="heading-count">0</span></h2></div>
+            <button id="add-task-panel" class="button button-outline button-small" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Add task</span></button>
+          </div>
+          <div class="filter-bar">
+            <label class="search-box" for="task-search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="sr-only">Search tasks</span><input id="task-search" type="search" placeholder="Search tasks" maxlength="120" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
+            <div class="filter-controls">
+              <label class="sr-only" for="status-filter">Filter by status</label><select id="status-filter"><option value="">Any status</option><option value="ToDo">To do</option><option value="InProgress">In progress</option><option value="Completed">Completed</option></select>
+              <label class="sr-only" for="category-filter">Filter by category</label><select id="category-filter"><option value="">Any category</option><option value="Assignment">Assignment</option><option value="Exam">Exam</option><option value="Project">Project</option><option value="Personal">Personal</option></select>
+              <label class="sr-only" for="priority-filter">Filter by priority</label><select id="priority-filter"><option value="">Any priority</option><option value="High">High priority</option><option value="Medium">Medium priority</option><option value="Low">Low priority</option></select>
+              <button id="clear-filters" class="link-button" type="button">Clear</button>
+            </div>
+          </div>
+          <div id="task-list" class="task-list" aria-live="polite" aria-busy="false"></div>
+          <div id="task-empty" class="empty-state hidden"><div class="empty-illustration" aria-hidden="true"><svg class="icon"><use href="#i-done"/></svg></div><h3 id="empty-title">Your list is clear</h3><p id="empty-copy">Add your first task to get started.</p><button id="empty-add" class="button button-primary button-small" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Create a task</span></button></div>
+          <div id="pagination" class="pagination hidden"><span id="page-summary">Showing 0 tasks</span><div><button id="page-prev" class="page-button" type="button" aria-label="Previous page">←</button><button id="page-next" class="page-button" type="button" aria-label="Next page">→</button></div></div>
+        </section>
+        <footer class="page-footer"><span>TaskMate</span><span>© <span id="footer-year"></span></span></footer>
+      </main>
+    </div>
+  </div>

@@ -1,0 +1,72 @@
+  <!-- ===================== Dialogs ===================== -->
+  <dialog id="task-dialog" class="dialog" aria-labelledby="dialog-title">
+    <form id="task-form" method="dialog">
+      <div class="dialog-heading"><div><h2 id="dialog-title">Add a task</h2><p>Give it a name; everything else is optional.</p></div><button id="dialog-close" class="icon-button" type="button" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <input id="task-id" type="hidden">
+      <div class="field"><label for="task-title">Task name <span class="required-star" aria-hidden="true">*</span></label><input id="task-title" name="title" required maxlength="120" placeholder="e.g. Read chapter 4 for biology"></div>
+      <div class="field"><label for="task-description">Notes <span class="optional-label">Optional</span></label><textarea id="task-description" name="description" rows="3" maxlength="5000" placeholder="Add details or reminders"></textarea></div>
+      <div class="form-grid">
+        <div class="field"><label for="task-due">Due date</label><input id="task-due" name="dueDate" type="date"></div>
+        <div class="field"><label for="task-category">Category</label><select id="task-category" name="category"><option value="Assignment">Assignment</option><option value="Exam">Exam</option><option value="Project">Project</option><option value="Personal">Personal</option></select></div>
+        <div class="field"><label for="task-course">Course <span class="optional-label">Optional</span></label><select id="task-course" name="courseId"><option value="">No course</option></select></div>
+        <div class="field"><label for="task-priority">Priority</label><select id="task-priority" name="priority"><option value="Low">Low</option><option value="Medium" selected>Medium</option><option value="High">High</option></select></div>
+        <div class="field"><label for="task-status">Status</label><select id="task-status" name="status"><option value="ToDo">To do</option><option value="InProgress">In progress</option><option value="Completed">Completed</option></select></div>
+      </div>
+      <div id="task-form-message" class="form-message" role="alert" hidden></div>
+      <div class="dialog-actions"><button id="dialog-cancel" class="button button-quiet" type="button">Cancel</button><button id="task-save" class="button button-primary" type="submit">Save task <span aria-hidden="true">→</span></button></div>
+    </form>
+  </dialog>
+
+  <dialog id="exam-dialog" class="dialog" aria-labelledby="exam-dialog-title">
+    <form id="exam-form" method="dialog">
+      <div class="dialog-heading"><div><h2 id="exam-dialog-title">Add an exam</h2><p>Save the time, place and course so nothing slips past.</p></div><button id="exam-close" class="icon-button" type="button" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <input id="exam-id" type="hidden">
+      <div class="field"><label for="exam-title">Exam name <span class="required-star" aria-hidden="true">*</span></label><input id="exam-title" required minlength="2" maxlength="120" placeholder="e.g. Biology midterm"></div>
+      <div class="field"><label for="exam-description">Topics or notes</label><textarea id="exam-description" rows="3" maxlength="2000"></textarea></div>
+      <div class="form-grid">
+        <div class="field"><label for="exam-date">Date and time <span class="required-star" aria-hidden="true">*</span></label><input id="exam-date" type="datetime-local" required></div>
+        <div class="field"><label for="exam-duration">Duration (minutes)</label><input id="exam-duration" type="number" min="15" max="600" value="120" required></div>
+        <div class="field"><label for="exam-course">Course</label><select id="exam-course"><option value="">No course</option></select></div>
+        <div class="field"><label for="exam-location">Location</label><input id="exam-location" maxlength="120" placeholder="Building or room"></div>
+      </div>
+      <div id="exam-form-message" class="form-message" role="alert" hidden></div>
+      <div class="dialog-actions"><button id="exam-cancel" class="button button-quiet" type="button">Cancel</button><button class="button button-primary" type="submit">Save exam</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="course-dialog" class="dialog" aria-labelledby="course-dialog-title">
+    <form id="course-form" method="dialog">
+      <div class="dialog-heading"><div><h2 id="course-dialog-title">Add a course</h2><p>Group tasks, exams and study time by subject.</p></div></div>
+      <input id="course-id" type="hidden">
+      <div class="field"><label for="course-name">Course name <span class="required-star" aria-hidden="true">*</span></label><input id="course-name" required minlength="2" maxlength="100"></div>
+      <div class="form-grid">
+        <div class="field"><label for="course-code">Course code</label><input id="course-code" maxlength="20"></div>
+        <div class="field"><label for="course-instructor">Instructor</label><input id="course-instructor" maxlength="100"></div>
+        <div class="field"><label for="course-semester">Semester</label><input id="course-semester" maxlength="40"></div>
+        <div class="field"><label for="course-color">Colour</label><input id="course-color" type="color" value="#64748b"></div>
+      </div>
+      <div id="course-form-message" class="form-message" role="alert" hidden></div>
+      <div class="dialog-actions"><button id="course-cancel" class="button button-quiet" type="button">Cancel</button><button class="button button-primary" type="submit">Save course</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="plan-block-dialog" class="dialog" aria-labelledby="plan-block-title">
+    <form id="plan-block-form" class="dialog-form">
+      <div class="dialog-heading"><div><span class="section-kicker">STUDY PLANNER</span><h2 id="plan-block-title">Plan a study block</h2></div><button id="plan-block-close" class="icon-button" type="button" aria-label="Close dialog">×</button></div>
+      <input id="plan-block-id" type="hidden">
+      <label class="field">Title<input id="plan-block-name" required minlength="2" maxlength="160" autocomplete="off"></label>
+      <div class="dialog-fields"><label class="field">Start time<input id="plan-block-date" type="datetime-local" required></label><label class="field">Duration in minutes<input id="plan-block-duration" type="number" min="5" max="720" step="5" value="60" required></label></div>
+      <div class="dialog-fields"><label class="field">Course<select id="plan-block-course"><option value="">No course</option></select></label><label class="field">Related task<select id="plan-block-task"><option value="">No task</option></select></label></div>
+      <p id="plan-block-message" class="form-message" role="alert"></p>
+      <div class="dialog-actions"><button id="plan-block-cancel" class="button button-outline" type="button">Cancel</button><button class="button button-primary" type="submit">Save study block</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="dialog dialog-small" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <form method="dialog" id="confirm-form">
+      <div class="dialog-heading"><div><h2 id="confirm-title">Are you sure?</h2><p id="confirm-message"></p></div></div>
+      <div class="dialog-actions"><button id="confirm-cancel" class="button button-quiet" type="button">Cancel</button><button id="confirm-ok" class="button button-danger" type="submit" value="ok">Delete</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>

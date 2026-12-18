@@ -1,0 +1,58 @@
+  <!-- ===================== Sign in / Create account ===================== -->
+  <div id="auth-view" class="auth-shell">
+    <section class="auth-aside" aria-label="About TaskMate">
+      <a class="brand brand-on-dark" href="/" aria-label="TaskMate home">
+        <span class="brand-mark" aria-hidden="true">t</span><span class="brand-word">taskmate</span>
+      </a>
+      <div class="auth-message">
+        <h1>Your whole semester,<br>in one place.</h1>
+        <p>Track assignments and exams, plan your study time, and see what needs attention next.</p>
+        <ul class="auth-points">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-tasks"/></svg><span>Tasks with priorities, deadlines and a Kanban board</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-exam"/></svg><span>Courses and exams linked to your calendar</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-timer"/></svg><span>A focus timer that keeps your study history</span></li>
+        </ul>
+      </div>
+      <p class="aside-footer">Built for university students.</p>
+    </section>
+
+    <main class="auth-main" id="auth-main">
+      <div class="auth-mobile-brand brand">
+        <span class="brand-mark" aria-hidden="true">t</span><span class="brand-word">taskmate</span>
+      </div>
+      <div class="auth-card">
+        <div class="auth-heading">
+          <span class="eyebrow" id="auth-eyebrow">WELCOME BACK</span>
+          <h2 id="auth-title">Good to see you.</h2>
+          <p id="auth-subtitle">Sign in and pick up right where you left off.</p>
+        </div>
+        <div class="auth-tabs" role="tablist" aria-label="Account access">
+          <button id="login-tab" class="auth-tab active" type="button" role="tab" aria-selected="true">Sign in</button>
+          <button id="register-tab" class="auth-tab" type="button" role="tab" aria-selected="false">Create account</button>
+        </div>
+        <form id="auth-form" novalidate>
+          <div id="name-field" class="field hidden">
+            <label for="auth-name">Your name</label>
+            <input id="auth-name" name="name" autocomplete="name" maxlength="80" placeholder="e.g. Alex Morgan">
+          </div>
+          <div class="field">
+            <label for="auth-email">Email address</label>
+            <input id="auth-email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@@university.edu">
+          </div>
+          <div class="field">
+            <div class="label-row"><label for="auth-password">Password</label><span id="password-hint" class="field-hint hidden">12 characters minimum</span></div>
+            <div class="input-with-action">
+              <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required placeholder="At least 12 characters">
+              <button id="password-toggle" class="input-action" type="button" aria-label="Show password" aria-pressed="false">
+                <svg class="icon" aria-hidden="true"><use id="password-toggle-icon" href="#i-eye"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="auth-message" class="form-message" role="alert" hidden></div>
+          <button id="auth-submit" class="button button-primary button-wide" type="submit"><span>Sign in</span><span aria-hidden="true">→</span></button>
+        </form>
+        <button id="auth-theme-toggle" class="link-button auth-theme" type="button" data-theme-toggle>Switch theme</button>
+      </div>
+      <p class="auth-copyright">© <span id="year"></span> TaskMate</p>
+    </main>
+  </div>
