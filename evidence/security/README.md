@@ -1,20 +1,25 @@
-# Security Evidence (`evidence/security/`)
+# Security Evidence
 
-## 1. Threat Model & Implemented Controls
+## Threats and implemented controls
 
-| Threat | Implemented Control | Location |
+| Threat | Implemented control | Source |
 |---|---|---|
-| Weak password storage / credential stuffing | Salted PBKDF2-HMAC-SHA256 with 600,000 iterations and constant-time comparison (`CryptographicOperations.FixedTimeEquals`) | `app/backend/TaskMate.Web/Services/PasswordHasher.cs` |
-| Brute-force registration/login | Fixed-window per-IP rate limiting (`auth` policy: 10 req/min in non-Testing environments, `429 Too Many Requests`) | `app/backend/TaskMate.Web/Program.cs` |
-| Forged or weak JWT tokens in Production | Validates issuer, audience, signature, and lifetime (`ClockSkew = 30s`); Production startup refuses `local-development-only*` signing keys or `< 32` byte keys | `app/backend/TaskMate.Web/Program.cs` |
-| Cross-user data access (IDOR) | Every query and mutation scopes by authenticated `UserId` (`GetUserId()`) and validates ownership of linked `CourseId` / `TaskId` | `TasksController`, `TaskService`, `TaskRepository`, `StudySessionService`, `ExamsController`, `StudyGoalsController`, `StudyPlanController`, `NotificationsController` |
-| Session hijacking / CSRF on MVC cookie | Cookie marked `HttpOnly = true`, `SameSite = Lax`, `SecurePolicy = Always` in Production | `app/backend/TaskMate.Web/Program.cs` |
-| Open redirect on login `returnUrl` | `AccountController` validates local `returnUrl` and rejects external URLs | `app/backend/TaskMate.Web/Controllers/MVC/AccountController.cs` |
-| XSS / clickjacking / MIME sniffing | Restrictive same-origin CSP and security headers configured in middleware; JS escapes dynamic HTML (`esc(...)`) and uses `textContent` | `app/backend/TaskMate.Web/Program.cs`, `app/Frontend/*.js` |
-| Secrets in source control | No production secrets, passwords, or API keys committed; `seed.sql` uses synthetic `@example.edu` accounts | `.gitignore`, `appsettings.json` |
+| Weak password storage | Salted PBKDF2-HMAC-SHA256 and constant-time hash comparison | `Services/PasswordHasher.cs` |
+| Credential stuffing/brute force | Per-IP fixed-window rate limit on authentication endpoints | `Program.cs` |
+| Forged or expired JWT | Issuer, audience, signing key, lifetime validation and bounded clock skew | `Program.cs` |
+| Production secret misuse | Production rejects short or local-development signing keys | `Program.cs` |
+| Cross-user IDOR | API queries and mutations scoped to authenticated user; linked references checked for ownership | API controllers/services/repositories |
+| XSS/clickjacking/MIME sniffing | Restrictive same-origin CSP, output encoding/DOM text APIs, and security response headers | `Program.cs`, `Frontend/app.js` |
+| Secret leakage | Local-only development configuration and ignore rules; synthetic seed identities | `.gitignore`, `appsettings.json`, `seed.sql` |
 
-## 2. Verification Evidence (Automated Security Tests)
-The tests below are repository-level automated evidence. For final submission, retain the successful CI run link and add redacted HTTP traces or test output demonstrating expected denials/statuses and absence of cross-user data. Never include JWTs, passwords, cookies, or personal data in submitted evidence.
-- **Authentication enforcement:** `TaskEndpoints_RequireAuthentication`, `StudyEndpoints_RequireAuthentication`, `NotificationEndpoints_RequireAuthentication`, `ProtectedMvcPages_RedirectToLoginOnTheServer`, `MigratedMvcPages_RequireAuthentication`.
-- **Cross-user isolation (IDOR):** `Tasks_AreCreatedAndVisibleOnlyToTheirOwner`, `Courses_AreOwnedByTheCreatingUser`, `Tasks_CanLinkToOwnedCourse_RejectForeignCourse_AndClearLinkOnCourseDelete`, `StudyGoals_TrackWeeklyOwnerSessionProgressAndValidateCourseOwnership`, `GetTask_DoesNotReturnAnotherUsersTask`, `UpdateTask_ReturnsNullForTaskOwnedByAnotherUser`, `DeleteTask_OnlyDeletesTaskOwnedByRequestingUser`.
-- **Password & redirect hardening:** `Hash_ProducesSaltedHash_AndVerifiesCorrectPassword`, `Verify_RejectsIncorrectPassword`, `Verify_RejectsMalformedHash`, `Login_RejectsExternalReturnUrl`.
+The application has one browser interface (the original SPA) and JWT bearer API authentication. No MVC cookie authentication or MVC return-url flow is used.
+
+## Automated verification
+- Unauthenticated API access: `TaskEndpoints_RequireAuthentication` and corresponding study/notification tests.
+- Cross-user task access: `Tasks_AreCreatedAndVisibleOnlyToTheirOwner`.
+- Course ownership and invalid references: `Courses_AreOwnedByTheCreatingUser` and task/course relationship tests.
+- Password hashing and malformed hashes: `PasswordHasherTests`.
+- Invalid auth requests and duplicate registration: `Register_RejectsInvalidRequest`, `AuthFlow_RegistersLogsInAndProtectsUserTasks`.
+
+## Evidence still to attach
+Store redacted HTTP request/response traces and test output under this folder. Never include JWTs, passwords, cookies, production signing keys, or real student data. For each denial, record the expected status and the actual stored data state. CI is reproducible automated evidence, but a concise manual security demonstration is still required.
