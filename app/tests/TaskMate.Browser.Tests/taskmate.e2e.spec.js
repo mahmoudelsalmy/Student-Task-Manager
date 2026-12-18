@@ -117,3 +117,19 @@ test("loads notification preferences and persists changes", async ({ page }) => 
   await expect(examPreference).toBeChecked();
   await expect(page.locator("#notification-empty")).toBeVisible();
 });
+
+
+test("primary frontend remains usable at a narrow viewport with accessible auth controls", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.locator("#auth-view")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Create account" })).toBeVisible();
+  await expect(page.getByLabel("Email address")).toBeVisible();
+  await expect(page.locator("#auth-password")).toBeVisible();
+
+  const hasHorizontalOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+  );
+  expect(hasHorizontalOverflow).toBe(false);
+});
