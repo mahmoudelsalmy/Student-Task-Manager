@@ -58,10 +58,7 @@ public sealed class SecurityRegressionTests : IClassFixture<TaskMateApiFactory>
 
         var create = await owner.PostAsJsonAsync("/api/tasks", new
         {
-            title = "Owner-only task",
-            priority = "Normal",
-            status = "ToDo",
-            category = "Assignment"
+            title = "Owner-only task"
         });
         Assert.Equal(HttpStatusCode.Created, create.StatusCode);
         using var created = JsonDocument.Parse(await create.Content.ReadAsStringAsync());
