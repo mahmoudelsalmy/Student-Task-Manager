@@ -133,3 +133,28 @@ test("primary frontend remains usable at a narrow viewport with accessible auth 
   );
   expect(hasHorizontalOverflow).toBe(false);
 });
+
+test("authentication screen supports keyboard access and has named form controls", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  // The skip link is the first keyboard stop and remains visible when focused.
+  await page.keyboard.press("Tab");
+  const skipLink = page.locator(".skip-link");
+  await expect(skipLink).toBeFocused();
+  await expect(skipLink).toHaveAttribute("href", "#main-content");
+
+  const unnamedControls = await page.locator(
+    "#auth-view input:visible, #auth-view button:visible, #auth-view a:visible"
+  ).evaluateAll(elements => elements.filter(element => {
+    const text = (element.getAttribute("aria-label") || element.innerText || "").trim();
+    const labelledBy = element.getAttribute("aria-labelledby");
+    const hasLabel = element.labels?.length > 0;
+    const hasTitle = Boolean(element.getAttribute("title"));
+    return !text && !labelledBy && !hasLabel && !hasTitle;
+  }).map(element => element.outerHTML));
+
+  expect(unnamedControls).toEqual([]);
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#auth-main")).toBeFocused();
+});
