@@ -39,8 +39,8 @@ The database schema is managed by EF Core migrations in `app/backend/TaskMate.We
 
 ## 6. Quality and security
 - xUnit integration/unit tests cover positive and negative API flows, authentication, ownership isolation, validation, business rules, password hashing, reminders, study sessions, exams, and study plans.
-- Playwright Chromium tests exercise the original SPA, J1–J3 task lifecycle, supporting views, and narrow/wide layouts.
-- GitHub Actions runs restore, Release build, JavaScript syntax checks, .NET tests, and Playwright tests. Record the final CI run for the exact final commit.
+- Playwright end-to-end tests exercise the original SPA, J1–J3 task lifecycle, supporting views, 375px/1280px layouts, keyboard skip navigation, and labeled forms. The current Playwright configuration runs Chromium, Firefox, and WebKit projects.
+- GitHub Actions runs restore, Release build, frontend/browser-test JavaScript syntax checks, the .NET suite, and the cross-browser Playwright suite. The current main head at the time of this report update, `105ce81f3117df73efe53808938d6e7e62710c3e`, passed CI in [run 50381182809](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50381182809); its [browser evidence artifact](https://api.github.com/repos/mahmoudelsalmy/Student-Task-Manager/actions/artifacts/17262699664/zip) was uploaded successfully. This is not a final tagged-release run; rerun after the remaining submission evidence and team/report updates.
 - Security controls include JWT issuer/audience/signature/lifetime validation, production signing-key guard, per-IP auth rate limiting, PBKDF2 password hashing, owner scoping, CSP and response security headers.
 - Automated checks are not a substitute for a manual keyboard/accessibility review and redacted HTTP/security evidence. See the evidence folders.
 
