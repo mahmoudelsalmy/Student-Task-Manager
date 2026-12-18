@@ -47,13 +47,13 @@ This file separates work already implemented from proof that only the project te
 4. Keep automated CI output separate from manual local evidence.
 5. If a result is ambiguous, record what evidence is missing; do not guess a root cause.
 
-## D. Verified CI run on current main head
+## D. Verified CI evidence
 
-- [x] CI completed successfully on 2026-12-18 for current main commit `105ce81f3117df73efe53808938d6e7e62710c3e`: [workflow run 50381182809](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50381182809).
+- [x] CI completed successfully on 2026-12-18 for commit `7e3d493764dddc782e3378f2fc95a289700fd1b5`: [workflow run 50382785630](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50382785630).
 - [x] Restore, Release build, frontend/browser-test JavaScript syntax checks, and the .NET test suite passed.
-- [x] Playwright end-to-end suite passed across the configured Chromium, Firefox, and WebKit projects (the Playwright config defines all three projects).
-- [x] Browser evidence artifact uploaded: [taskmate-browser-evidence](https://api.github.com/repos/mahmoudelsalmy/Student-Task-Manager/actions/artifacts/17262699664/zip) (artifact ID `17262699664`, retained until 2027-01-17).
-- [ ] This successful run is on the current documentation head, not a final release tag; rerun after all remaining submission evidence and report/presentation updates.
+- [x] Playwright end-to-end suite passed across the configured Chromium, Firefox, and WebKit projects.
+- [x] Browser evidence artifact uploaded: [taskmate-browser-evidence](https://api.github.com/repos/mahmoudelsalmy/Student-Task-Manager/actions/artifacts/17264234857/zip) (artifact ID `17264234857`, retained until 2027-01-17).
+- [ ] The current documentation head is `94224af5c8c890cbbbdbd653957582697bcdbb5f`; the successful run above predates the latest documentation-only commits. Run CI on the exact final candidate before tagging.
 
 ## D. Existing automated baseline (not final release evidence)
 
