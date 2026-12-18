@@ -16,6 +16,7 @@ It uses an ASP.NET Core 10 Web API, EF Core 10, SQLite, JWT bearer authenticatio
 - A saved seven-day study planner with editable study blocks linked to optional courses and tasks.
 - User-owned exam scheduling with course, local-time entry, duration, location and notes; assignments continue to use task categories.
 - In-app notification inbox with read/unread state and per-user task/exam reminder preferences; a restart-safe background worker generates idempotent reminders.
+- Optional task-deadline email reminders through configurable SMTP; disabled by default and credentials are supplied through user secrets or environment variables.
 - Dashboard totals for all tasks, completed tasks, deadlines due within seven days, overdue tasks, and completion percentage.
 - Server-side title search, status/category/priority filters, upcoming date filters, and pagination.
 - Responsive dashboard with mobile navigation and `/` as a keyboard shortcut to search.
@@ -60,6 +61,10 @@ dotnet run --no-launch-profile --project app/backend/TaskMate.Web/TaskMate.Web.c
 ```
 
 Set `ConnectionStrings__DefaultConnection` to change the SQLite location. Relative paths resolve from the API content directory. Keep the database on durable storage and back it up before upgrades. SQLite here is intended for local use or a single app instance. Use a server database and its EF provider for horizontally scaled deployments.
+
+## Manual submission checks
+
+Follow [`../../docs/MANUAL_TEST_RUNBOOK.md`](../../docs/MANUAL_TEST_RUNBOOK.md) for the required J1/J2/J3, persistence, HTTP, security, accessibility, reminder, and insufficient-evidence manual checks. Record actual outcomes; do not mark unexecuted tests as passed.
 
 ## Run tests
 
@@ -137,7 +142,7 @@ Task create and update bodies accept an optional nullable `courseId`. The API on
 
 A study-session request contains `startedAtUtc`, `endedAtUtc`, optional `courseId`, optional `taskId`, and optional `notes`. Sessions must be between 1 and 240 minutes, cannot be in the future, and referenced courses/tasks must belong to the signed-in user. Store and send timestamps as UTC instants.
 
-Task reminders are scheduled 24 hours before the task due date (date-only task deadlines are treated as end-of-day UTC). Exams receive reminders 24 hours and one hour before the scheduled time. Reminder records are persisted with unique idempotency keys, revalidated against the current task/exam before delivery, and converted into in-app notifications by a hosted worker that retries after process restarts. No email or push notification is sent. Disable either reminder category in the Notifications page.
+Task reminders are scheduled 24 hours before the task due date (date-only task deadlines are currently treated as end-of-day UTC). Exams receive reminders 24 hours and one hour before the scheduled time. Reminder records are persisted with unique idempotency keys, revalidated against the current task/exam before delivery, and converted into in-app notifications by a hosted worker that retries after process restarts. Task reminder emails are optional and sent only when `Email:Enabled` is `true` and valid SMTP settings are configured. Exam email and push notifications are not implemented. Disable either reminder category in the Notifications page.
 
 Study-plan blocks are scheduled intentions, not completed sessions. Creating or editing a block never increases study-time summaries; only a validated completed focus session does.
 
@@ -189,6 +194,12 @@ The original Full Application SPA (`app/Frontend/index.html` and `app.js`) is th
 | `Authentication__Jwt__AccessTokenMinutes` | `720` | Must be between 5 and 1440 minutes |
 | `ForwardedHeaders__KnownProxies__0` | Unset | Optional trusted proxy IP for client IP and HTTPS scheme |
 | `AllowedHosts` | `*` | Set this to your production host names |
+| `Email:Enabled` | `false` | Set to `true` to send task deadline emails |
+| `Email:Smtp:Host` | `smtp.gmail.com` | SMTP server host |
+| `Email:Smtp:Port` | `587` | SMTP submission port; TLS is enabled |
+| `Email:Smtp:Username` | Unset | SMTP account username |
+| `Email:Smtp:Password` | Unset | SMTP password or provider app password; never commit it |
+| `Email:From` | SMTP username | Sender address; configure only if different |
 
 The frontend keeps the bearer token in `sessionStorage` for the current browser tab. Tokens expire; users sign in again after expiry. Use HTTPS in production. Behind a reverse proxy, add its IP under `ForwardedHeaders:KnownProxies` and have it set `X-Forwarded-For` and `X-Forwarded-Proto`. Do not trust forwarded headers from untrusted clients.
 
@@ -236,3 +247,21 @@ Student-Task-Manager/
 ## License
 
 No license has been selected for this repository yet. Add one before redistributing the project.
+
+
+### Optional SMTP email setup (local development)
+
+Use .NET User Secrets from the backend project directory; do not put SMTP credentials in `appsettings.json`, source control, screenshots, or evidence files:
+
+```powershell
+Set-Location app/backend/TaskMate.Web
+dotnet user-secrets init
+dotnet user-secrets set "Email:Enabled" "true"
+dotnet user-secrets set "Email:Smtp:Host" "smtp.gmail.com"
+dotnet user-secrets set "Email:Smtp:Port" "587"
+dotnet user-secrets set "Email:Smtp:Username" "your-sender@gmail.com"
+dotnet user-secrets set "Email:Smtp:Password" "your-provider-app-password"
+dotnet user-secrets set "Email:From" "your-sender@gmail.com"
+```
+
+For Gmail, use an app password where Google requires it; never use or publish your normal account password. Restart the app after changing configuration. Email delivery is external to the in-app notification record, so verify both independently. To disable email, set `Email:Enabled` to `false` or remove that setting.

@@ -48,6 +48,10 @@ npm test
 
 GitHub Actions runs restore, Release build, JavaScript syntax checks, the .NET test suite, and Chromium, Firefox, and WebKit end-to-end tests.
 
+## Manual verification
+
+Follow [`docs/MANUAL_TEST_RUNBOOK.md`](docs/MANUAL_TEST_RUNBOOK.md) and record each actual result using [`evidence/quality/manual-test-record-template.md`](evidence/quality/manual-test-record-template.md). Manual checks remain pending until executed on the final candidate revision.
+
 ## Repository map
 
 - `app/Frontend/` — the only browser SPA, served at `/`.
@@ -55,12 +59,12 @@ GitHub Actions runs restore, Release build, JavaScript syntax checks, the .NET t
 - `app/tests/TaskMate.Api.Tests/` — xUnit unit and integration tests.
 - `app/tests/TaskMate.Browser.Tests/` — Playwright E2E tests.
 - `app/database/schema.sql`, `seed.sql` — fresh schema and synthetic sample data.
-- `docs/` — scope, interaction/state plan, report, development checklist, and demo script.
+- `docs/` — scope, interaction/state plan, report, development checklist, manual test runbook, and demo script.
 - `evidence/` — UI, HTTP, validation, quality, and security evidence folders.
 
 ## Submission status
 
-The team confirms that the instructor approved the Education / Academic Productivity domain. The written approval reference, team roster, individual contributions, fresh-checkout local rehearsal, manual accessibility review, and redacted evidence artifacts must be attached before the final tag. See [Development Plan](docs/DEVELOPMENT_PLAN.md) and [Project Report](docs/REPORT.md).
+The team reports that the instructor approved the Education / Academic Productivity domain (confirmed by the project owner on 2026-12-18). Attach a written approval message or verifiable reference if available. The complete team roster, individual contributions, fresh-checkout local rehearsal, manual accessibility review, and redacted evidence artifacts must be completed before the final tag. See [Development Plan](docs/DEVELOPMENT_PLAN.md) and [Project Report](docs/REPORT.md).
 
 ## Current limitations
 

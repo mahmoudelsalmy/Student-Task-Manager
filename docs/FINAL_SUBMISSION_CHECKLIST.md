@@ -8,10 +8,12 @@ This file separates work already implemented from proof that only the project te
 
 ## A. Team-owned blockers
 
-- [ ] Attach the instructor's written approval or a verifiable reference for the Education / Academic Productivity domain.
+- [x] Instructor approval for the Education / Academic Productivity domain confirmed by the project owner on 2026-12-18.
+- [ ] Attach the written approval message or a verifiable reference to the submission evidence (administrative evidence still pending).
 - [ ] Confirm the complete team roster and student IDs in `docs/REPORT.md`.
 - [ ] Record each member's actual contribution and which cross-layer journey they can explain.
 - [ ] Perform a clean checkout setup on a team machine and complete `evidence/quality/local-rehearsal-template.md`.
+- [ ] Execute the manual test cases in `docs/MANUAL_TEST_RUNBOOK.md` and attach the actual results.
 - [ ] Run the app, create a record, stop the process, restart it, sign in again, and complete `evidence/quality/database-restart-template.md`.
 - [ ] Capture genuine UI screenshots from the final local build. Do not substitute mockups or screenshots from a different revision.
 - [ ] Capture redacted HTTP traces for J1/J2/J3 and at least one rejected request.

@@ -86,7 +86,7 @@ public sealed class NotificationApiTests(TaskMateApiFactory factory) : IClassFix
         using (var scope = factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<TaskMateDbContext>();
-            var processor = new ReminderProcessor(db, TimeProvider.System);
+            var processor = scope.ServiceProvider.GetRequiredService<IReminderProcessor>();
             await processor.ProcessAsync(CancellationToken.None);
             await processor.ProcessAsync(CancellationToken.None);
         }
