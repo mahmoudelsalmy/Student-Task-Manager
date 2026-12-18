@@ -142,7 +142,7 @@ test("authentication screen supports keyboard access and has named form controls
   await page.keyboard.press("Tab");
   const skipLink = page.locator(".skip-link");
   await expect(skipLink).toBeFocused();
-  await expect(skipLink).toHaveAttribute("href", "#main-content");
+  await expect(skipLink).toHaveAttribute("href", "#auth-main");
 
   const unnamedControls = await page.locator(
     "#auth-view input:visible, #auth-view button:visible, #auth-view a:visible"
