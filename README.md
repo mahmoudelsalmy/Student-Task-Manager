@@ -48,6 +48,10 @@ npm test
 
 GitHub Actions runs restore, Release build, JavaScript syntax checks, the .NET test suite, and Chromium, Firefox, and WebKit end-to-end tests.
 
+## Manual verification
+
+Follow [`docs/MANUAL_TEST_RUNBOOK.md`](docs/MANUAL_TEST_RUNBOOK.md) and record each actual result using [`evidence/quality/manual-test-record-template.md`](evidence/quality/manual-test-record-template.md). Manual checks remain pending until executed on the final candidate revision.
+
 ## Repository map
 
 - `app/Frontend/` — the only browser SPA, served at `/`.
@@ -55,7 +59,7 @@ GitHub Actions runs restore, Release build, JavaScript syntax checks, the .NET t
 - `app/tests/TaskMate.Api.Tests/` — xUnit unit and integration tests.
 - `app/tests/TaskMate.Browser.Tests/` — Playwright E2E tests.
 - `app/database/schema.sql`, `seed.sql` — fresh schema and synthetic sample data.
-- `docs/` — scope, interaction/state plan, report, development checklist, and demo script.
+- `docs/` — scope, interaction/state plan, report, development checklist, manual test runbook, and demo script.
 - `evidence/` — UI, HTTP, validation, quality, and security evidence folders.
 
 ## Submission status
