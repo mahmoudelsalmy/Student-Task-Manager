@@ -98,6 +98,7 @@
   }
 
   function showAuth() {
+    $(".skip-link").setAttribute("href", "#auth-main");
     $("#auth-view").classList.remove("hidden");
     $("#app-view").classList.add("hidden");
     $("#auth-email").value = "";
@@ -144,6 +145,7 @@
     state.user = payload.user;
     initializeTimer();
     sessionStorage.setItem("taskmate.accessToken", payload.accessToken);
+    $(".skip-link").setAttribute("href", "#main-content");
     $("#auth-view").classList.add("hidden");
     $("#app-view").classList.remove("hidden");
     $("#profile-name").textContent = payload.user.name;
@@ -766,6 +768,7 @@ $("#add-course").addEventListener("click",()=>courseDialog());$("#course-empty-a
     try {
       state.user = await api("/api/auth/me");
       initializeTimer();
+      $(".skip-link").setAttribute("href", "#main-content");
       $("#auth-view").classList.add("hidden");
       $("#app-view").classList.remove("hidden");
       $("#profile-name").textContent = state.user.name;
