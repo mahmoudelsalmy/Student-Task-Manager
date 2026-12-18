@@ -16,7 +16,7 @@ The CI workflow also saves actual Playwright screenshots under the test-results 
 - `j3-update-task.png`
 - `mobile-375px.png`
 
-These are automated browser captures, not a substitute for the team's manual screenshots or accessibility review.
+Download the actual generated captures from the [successful CI run artifact](https://github.com/mahmoudelsalmy/Student-Task-Manager/actions/runs/50338268996/artifacts/17244348803). These are automated browser captures, not a substitute for the team's manual screenshots or accessibility review.
 
 ## M2 defect: diagnosed and fixed
 The original SPA attempted to register listeners on optional controls absent from the markup. A null-reference exception stopped later event binding, including the keyboard search shortcut. The fix added null-safe listener registration without changing the original HTML/CSS/design. See commit `dc9179862d14d4e809146e6599541718d6651d16`; before/after CI evidence is recorded in the project history.
