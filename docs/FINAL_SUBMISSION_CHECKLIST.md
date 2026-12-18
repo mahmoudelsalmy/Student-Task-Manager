@@ -15,6 +15,7 @@ This file separates work already implemented from proof that only the project te
 - [ ] Perform a clean checkout setup on a team machine and complete `evidence/quality/local-rehearsal-template.md` (hosted CI clean-checkout/build is already verified, but is not the team's local rehearsal).
 - [x] Record the manual UI/API/security/responsive/keyboard checks actually executed on 2026-12-18 in [manual verification record](../evidence/quality/manual-verification-record-2026-12-18.md).
 - [ ] Complete any remaining manual runbook cases and attach original local screenshots, redacted HTTP traces, and supporting artifacts; CI browser screenshots are attached separately as automated evidence.
+- [x] Prepare the M4 insufficient-evidence diagnosis worksheet and decision table; [live exercise remains blocked/not executed](../evidence/quality/m4-insufficient-evidence-diagnostic.md).
 - [ ] Run the app, create a record, stop the process, restart it, sign in again, and complete `evidence/quality/database-restart-template.md`.
 - [ ] Capture genuine UI screenshots from the final local build. Do not substitute mockups or screenshots from a different revision.
 - [ ] Capture redacted HTTP traces for J1/J2/J3 and at least one rejected request.
