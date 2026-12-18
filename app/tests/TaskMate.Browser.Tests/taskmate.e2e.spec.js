@@ -20,12 +20,14 @@ async function registerUser(page, returnUrl = "/Tasks") {
 }
 async function registerSpaUser(page) {
   await page.goto("/");
+  await expect(page.locator(".skip-link")).toHaveAttribute("href", "#auth-main");
   await page.getByRole("tab", { name: "Create account" }).click();
   await page.getByLabel("Your name").fill("TaskMate SPA Tester");
   await page.getByLabel("Email address").fill("spa-" + randomUUID() + "@example.com");
   await page.locator("#auth-password").fill("Strong-password-123!");
   await page.getByRole("button", { name: "Create my account" }).click();
   await expect(page.locator("#app-view")).toBeVisible();
+  await expect(page.locator(".skip-link")).toHaveAttribute("href", "#main-content");
 }
 
 test("MVC registration opens the original SPA and completes the task lifecycle", async ({ page }) => {
